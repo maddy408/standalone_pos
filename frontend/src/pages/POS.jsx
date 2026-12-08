@@ -447,8 +447,9 @@ export default function POS() {
       }
     }
     const taxPercent = Number(product.tax_percent || 0);
-    const discountPercent = mrp > unitPrice ? Math.round(((mrp - unitPrice) / mrp) * 100) : 0;
-    const discountAmount = mrp > unitPrice ? (mrp - unitPrice) : 0;
+    // Do not auto-apply MRP-to-selling-price difference as cart discount; only manual discount applies
+    const discountPercent = 0;
+    const discountAmount = 0;
 
     if (serial) {
       setCart((c) => [
@@ -1791,12 +1792,42 @@ export default function POS() {
             )}
           </div>
 
-          {/* Grand Total Row */}
-          <div className="pt-1 border-t border-[#DCE5EF] dark:border-[#22354B] flex justify-between items-baseline">
-            <span className="text-xs font-black text-[#1C2736] dark:text-[#F1F5F9]">Grand Total</span>
-            <span className="text-xl font-black text-[#0B4228] dark:text-[#D4AF37]">
-              {formatCurrency(totals.grandTotal, currency)}
-            </span>
+          {/* Grand Total & Paid / Change Row */}
+          <div className="pt-1 border-t border-[#DCE5EF] dark:border-[#22354B] space-y-1.5">
+            <div className="flex justify-between items-baseline">
+              <span className="text-xs font-black text-[#1C2736] dark:text-[#F1F5F9]">Grand Total</span>
+              <span className="text-xl font-black text-[#0B4228] dark:text-[#D4AF37]">
+                {formatCurrency(totals.grandTotal, currency)}
+              </span>
+            </div>
+
+            {paymentMethod !== 'credit' && paymentMethod !== 'split' && (
+              <div className="flex items-center justify-between gap-2 bg-[#F4F7FB] dark:bg-[#0B131E] px-2.5 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B]">
+                <span className="text-[11px] font-bold text-[#5A6B82] dark:text-[#94A3B8]">
+                  Paid / Received
+                </span>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-24">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#5A6B82]">
+                      {currency}
+                    </span>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={paidAmount}
+                      onChange={(e) => setPaidAmount(e.target.value)}
+                      className="w-full pl-5 pr-1.5 py-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] text-xs font-black text-right text-[#1C2736] dark:text-[#F1F5F9] focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
+                    />
+                  </div>
+                  {Number(paidAmount || 0) > totals.grandTotal && (
+                    <span className="text-[11px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
+                      Balance: {formatCurrency(Number(paidAmount) - totals.grandTotal, currency)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Big Action Button: PAY NOW > */}
