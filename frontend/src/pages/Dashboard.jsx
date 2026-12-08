@@ -373,7 +373,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 font-sans">
       {/* 3D Modern Glass Hero Banner (Matches Reference Image) */}
-      <div className="relative rounded-3xl overflow-hidden shadow-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-white/40 bg-gradient-to-r from-[#2A3B90] via-[#3851B5] via-[#4868D8] to-[#6080EE] text-white">
+      <div className="relative rounded-3xl overflow-hidden shadow-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border-2 border-[#D4AF37]/50 bg-gradient-to-r from-[#062115] via-[#0B3D24] to-[#125232] text-white">
         {/* Abstract 3D floating orb lights in background */}
         <div className="absolute top-0 right-1/4 w-72 h-72 rounded-full bg-white/15 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-10 left-1/3 w-64 h-64 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none" />
