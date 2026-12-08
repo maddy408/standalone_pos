@@ -397,14 +397,27 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Right 3D POS Terminal & Plant & Bags Banner Illustration */}
-        <div className="relative z-10 flex-shrink-0 flex items-center justify-end">
-          <img
-            src="/hero_pos_3d.png"
-            alt="3D Store Terminal"
-            className="h-28 sm:h-32 object-contain drop-shadow-2xl rounded-xl"
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-          />
+        {/* Right Umar Furniture Showroom Highlights & Quick Action */}
+        <div className="relative z-10 flex-shrink-0 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <div className="px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-[#D4AF37]/40 space-y-1">
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5E18E]">
+              Showroom Highlights
+            </div>
+            <div className="text-xs font-semibold text-white/95 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />
+              3 Years Warranty • Bajaj Finserv EMI
+            </div>
+            <div className="text-[11px] text-emerald-100/80">
+              Kundrathur, Chennai - 600069
+            </div>
+          </div>
+          <Link
+            to="/pos"
+            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F5E18E] text-[#062115] font-black text-xs tracking-wide shadow-lg hover:scale-[1.03] active:scale-95 transition-all flex items-center gap-2"
+          >
+            <ShoppingCart className="w-4 h-4" />
+            <span>New Bill (POS)</span>
+          </Link>
         </div>
       </div>
 

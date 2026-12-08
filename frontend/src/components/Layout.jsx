@@ -110,8 +110,8 @@ export default function Layout() {
 
   return (
     <div className="flex flex-col h-screen text-[#1C2736] dark:text-[#F1F5F9] overflow-hidden font-sans">
-      {/* First Row – Top Application Header with Water Glass effect */}
-      <header className="h-14 water-glass-header px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2.5 w-full flex-shrink-0 z-30 pt-safe">
+      {/* First Row – Top Application Header with Soft Emerald-Ivory Glass */}
+      <header className="h-14 bg-[#F2F7F4]/95 dark:bg-[#061D12]/95 backdrop-blur-md border-b border-[#D4AF37]/25 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2.5 w-full flex-shrink-0 z-30 pt-safe">
         {/* Left: Mobile Hamburger + Brand / Logo + Sync Status */}
         <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
           {/* Mobile Drawer Trigger Hamburger Button */}
