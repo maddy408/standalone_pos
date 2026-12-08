@@ -1305,7 +1305,7 @@ export default function POS() {
       {/* ======================================================== */}
       {/* RIGHT COLUMN: Cart / Customer / Totals / Payments         */}
       {/* ======================================================== */}
-      <div className={`w-full lg:w-[460px] xl:w-[480px] flex-shrink-0 flex flex-col h-[calc(100vh-145px)] lg:h-full water-glass-card rounded-2xl overflow-hidden shadow-sm ${activeTab === 'cart' ? 'flex' : 'hidden lg:flex'}`}>
+      <div className={`w-full lg:w-[460px] xl:w-[480px] flex-shrink-0 flex flex-col h-[calc(100dvh-185px)] lg:h-full water-glass-card rounded-2xl overflow-hidden shadow-sm ${activeTab === 'cart' ? 'flex' : 'hidden lg:flex'}`}>
         {/* Cart Top Header: Current Bill #POS-XXXX + + New Customer */}
         <div className="px-3 py-2 border-b border-[#DCE5EF] dark:border-[#22354B] flex items-center justify-between bg-white/40 dark:bg-[#121E2C]/40 flex-shrink-0">
           <div className="flex items-center gap-2">

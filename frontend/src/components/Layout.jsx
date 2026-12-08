@@ -125,7 +125,12 @@ export default function Layout() {
           </button>
 
           <Link to="/" className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 hover:opacity-95 transition-opacity">
-            <UmarLogo size="sm" showText={true} lightText={true} />
+            <span className="sm:hidden">
+              <UmarLogo size="sm" showText={false} lightText={true} />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <UmarLogo size="sm" showText={true} lightText={true} />
+            </span>
           </Link>
 
           {/* Divider */}

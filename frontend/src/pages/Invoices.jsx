@@ -246,13 +246,13 @@ export default function Invoices() {
             </div>
             <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-[#DCE5EF]/60">
               <button
-                onClick={() => openView(inv.id)}
+                onClick={() => reprint(inv.id)}
                 className="px-3 py-1 rounded-lg bg-[#0B3D2E] text-white text-[11px] font-bold"
               >
                 View
               </button>
               <button
-                onClick={() => openPrint(inv.id)}
+                onClick={() => reprint(inv.id)}
                 className="px-3 py-1 rounded-lg border border-[#5D4037] text-[#5D4037] dark:text-[#F5E18E] text-[11px] font-bold"
               >
                 Print
