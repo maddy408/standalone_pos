@@ -265,9 +265,54 @@ export default function Products() {
 
   // Barcode Auto Generator
   const generateBarcode = () => {
-    const prefix = businessType.toUpperCase().substring(0, 3);
+    const prefix = businessType === 'furniture' ? 'UF' : businessType.toUpperCase().substring(0, 3);
     const code = prefix + Math.floor(10000000 + Math.random() * 90000000);
     setForm((f) => ({ ...f, barcode: code }));
+  };
+
+  // Printable Barcode Sticker / Label
+  const printBarcodeLabel = (item) => {
+    const code = item?.barcode || item?.sku || form.barcode;
+    if (!code) {
+      alert('Please enter or Auto-Generate a barcode first!');
+      return;
+    }
+    const name = item?.name || form.name || 'Umar Furniture Product';
+    const price = formatCurrency(item?.selling_price || form.selling_price || 0, currency);
+    const bars = Array.from(String(code))
+      .map((ch, i) => {
+        const w = (ch.charCodeAt(0) % 3) + 1;
+        const x = i * 7 + 4;
+        return `<rect x="${x}" y="4" width="${w}" height="38" fill="#000" /><rect x="${x + w + 1}" y="4" width="1" height="38" fill="#000" />`;
+      })
+      .join('');
+    const svgWidth = Math.max(160, String(code).length * 7 + 12);
+    const win = window.open('', '_blank', 'width=360,height=280');
+    if (!win) return;
+    win.document.write(`
+      <html>
+        <head>
+          <title>Barcode - ${code}</title>
+          <style>
+            @page { margin: 2mm; size: 50mm 30mm; }
+            body { font-family: Arial, sans-serif; margin: 0; padding: 8px; text-align: center; }
+            .brand { font-size: 9px; font-weight: bold; letter-spacing: 1px; color: #062115; }
+            .name { font-size: 11px; font-weight: bold; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .price { font-size: 13px; font-weight: 900; margin-bottom: 4px; }
+            .code { font-family: monospace; font-size: 11px; letter-spacing: 2px; margin-top: 2px; }
+          </style>
+        </head>
+        <body>
+          <div class="brand">UMAR FURNITURE</div>
+          <div class="name">${name}</div>
+          <div class="price">${price}</div>
+          <svg width="${svgWidth}" height="44" viewBox="0 0 ${svgWidth} 44">${bars}</svg>
+          <div class="code">${code}</div>
+          <script>window.onload = () => { window.print(); };</script>
+        </body>
+      </html>
+    `);
+    win.document.close();
   };
 
   const resetForm = () => {
@@ -633,6 +678,13 @@ export default function Products() {
                       <td className="px-3.5 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-center gap-1.5">
                           <button
+                            onClick={() => printBarcodeLabel(p)}
+                            title="Print Barcode Label"
+                            className="p-1 text-amber-600 dark:text-[#D4AF37] hover:bg-amber-50 dark:hover:bg-[#1A2A3D] rounded transition-colors"
+                          >
+                            <Barcode className="w-3.5 h-3.5" />
+                          </button>
+                          <button
                             onClick={() => setDetailProduct(p)}
                             title="View Product Details & Batches"
                             className="p-1 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded transition-colors"
@@ -921,17 +973,19 @@ export default function Products() {
                       className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
-                  <div>
-                    <label className="block font-semibold text-[#1C2736] dark:text-[#94A3B8] mb-1 text-xs">
-                      Expiry Date (Exp) <span className="text-[#5A6B82] font-normal">(Optional)</span>
-                    </label>
-                    <input
-                      type="date"
-                      value={form.exp_date || ''}
-                      onChange={(e) => setForm({ ...form, exp_date: e.target.value })}
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
-                    />
-                  </div>
+                  {businessType !== 'furniture' && (
+                    <div>
+                      <label className="block font-semibold text-[#1C2736] dark:text-[#94A3B8] mb-1 text-xs">
+                        Expiry Date (Exp) <span className="text-[#5A6B82] font-normal">(Optional)</span>
+                      </label>
+                      <input
+                        type="date"
+                        value={form.exp_date || ''}
+                        onChange={(e) => setForm({ ...form, exp_date: e.target.value })}
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div>

@@ -237,21 +237,23 @@ export default function POS() {
     api.get('/lookup/addons').then(({ data }) => setAddons(data.filter((a) => a.is_active))).catch(() => {});
     searchRef.current?.focus();
 
-    // Keyboard shortcut listeners for F2, F4, F6, F8
+    // Keyboard shortcut listeners for F2, F4, F6, F8, F9, Esc
     const handleKeyDown = (e) => {
       if (e.key === 'F2') {
         e.preventDefault();
         searchRef.current?.focus();
       } else if (e.key === 'F4') {
         e.preventDefault();
-        // focus cart top item
+        document.querySelector('[data-cart-qty]')?.focus();
       } else if (e.key === 'F6') {
         e.preventDefault();
-        // focus discount input
         document.getElementById('pos-discount-input')?.focus();
       } else if (e.key === 'F8') {
         e.preventDefault();
         completeSale();
+      } else if (e.key === 'F9') {
+        e.preventDefault();
+        holdBill();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
