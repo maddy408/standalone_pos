@@ -43,16 +43,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Umar Furniture Warm Ivory & Gold Luxury Background */
+/* Umar Furniture Luxury Teak & Warm Cream Background */
 body,
 .glass-theme,
 .glass-theme body {
-  background: 
-    radial-gradient(1200px circle at 15% 10%, #FFFFFF 0%, transparent 60%),
-    radial-gradient(1000px circle at 85% 15%, rgba(212, 175, 55, 0.14) 0%, transparent 55%),
-    radial-gradient(900px circle at 50% 50%, rgba(11, 53, 34, 0.05) 0%, transparent 65%),
-    linear-gradient(135deg, #FAF8F2 0%, #F4EFE2 50%, #F9F6EE 100%) !important;
+  background: #FAF6F0 !important;
+  background-image: radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(93, 64, 55, 0.05) 0%, transparent 50%) !important;
   background-attachment: fixed !important;
+  color: #0B3D2E;
 }
 
 .dark,
@@ -66,31 +65,21 @@ body,
   background-attachment: fixed !important;
 }
 
-/* White Crystal Liquid Water Glass Cards */
+/* Luxury Cream White Cards with 3px Wooden Brown Border */
 .water-glass-card {
   position: relative !important;
-  background: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(28px) saturate(220%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(220%) !important;
+  background: #FFFBF2 !important;
   border-radius: 24px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 
-    0 16px 36px -10px rgba(79, 70, 229, 0.07),
-    0 4px 14px -2px rgba(14, 116, 144, 0.04),
-    0 1px 2px 0 #FFFFFF inset,
-    0 0 28px 4px #FFFFFF inset !important;
+  border: 3px solid #5D4037 !important;
+  box-shadow: 0 10px 28px -6px rgba(62, 39, 35, 0.14), 0 4px 10px -2px rgba(93, 64, 55, 0.08) !important;
   overflow: hidden !important;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .water-glass-card:hover {
-  background: rgba(255, 255, 255, 0.95) !important;
+  background: #FFFDF7 !important;
   transform: translateY(-2px);
-  box-shadow: 
-    0 22px 48px -10px rgba(79, 70, 229, 0.12),
-    0 8px 22px -4px rgba(14, 116, 144, 0.06),
-    0 1px 2px 0 #FFFFFF inset,
-    0 0 36px 6px #FFFFFF inset !important;
+  box-shadow: 0 16px 36px -8px rgba(62, 39, 35, 0.20), 0 0 0 1px rgba(212, 175, 55, 0.35) !important;
 }
 
 .dark .water-glass-card {
@@ -142,14 +131,16 @@ body,
 
 /* Luminous Glow Buttons */
 .btn-luminous-blue {
-  background: linear-gradient(135deg, #062115 0%, #0E4D31 55%, #14633F 100%) !important;
-  color: #F5E18E !important;
-  box-shadow: 0 8px 24px -4px rgba(11, 66, 40, 0.45), 0 0 12px 1px rgba(212, 175, 55, 0.25) inset !important;
-  border: 1.5px solid rgba(212, 175, 55, 0.65) !important;
+  background: linear-gradient(135deg, #F1D27A 0%, #D4AF37 100%) !important;
+  color: #0B3D2E !important;
+  font-weight: 800 !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 6px 18px -4px rgba(212, 175, 55, 0.55) !important;
+  border: 1.5px solid #B8860B !important;
 }
 .btn-luminous-blue:hover {
-  background: linear-gradient(135deg, #04150D 0%, #0B3D24 55%, #0E4D31 100%) !important;
-  box-shadow: 0 12px 28px -4px rgba(11, 66, 40, 0.60), 0 0 18px 2px rgba(212, 175, 55, 0.40) inset !important;
+  background: linear-gradient(135deg, #F5E18E 0%, #E5C158 100%) !important;
+  box-shadow: 0 10px 24px -4px rgba(212, 175, 55, 0.70) !important;
 }
 
 /* White Crystal Pill for buttons, chips & search bars */

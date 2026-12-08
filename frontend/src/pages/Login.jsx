@@ -38,21 +38,28 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#04120B] via-[#062115] to-[#0B2E1E] p-4 font-sans">
+    <div
+      className="flex min-h-screen items-center justify-center p-4 font-sans bg-cover bg-center relative"
+      style={{
+        backgroundImage:
+          "url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1920&q=80')",
+      }}
+    >
+      <div className="absolute inset-0 bg-[#1B120E]/45 backdrop-blur-[2px]" />
       <form
         onSubmit={submit}
-        className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#081E14] p-8 shadow-2xl border-2 border-[#D4AF37]/40"
+        className="relative z-10 w-full max-w-sm rounded-3xl bg-[#FFFBF2] dark:bg-[#081E14] p-8 shadow-2xl border-2 border-[#D4AF37]/70"
       >
-        <div className="flex justify-center mb-4">
+        <div className="flex justify-center mb-3">
           <UmarLogo size="lg" showText={false} />
         </div>
-        <h1 className="mb-1 text-2xl font-black text-[#062115] dark:text-[#F5E18E] text-center tracking-tight">
+        <h1 className="mb-0.5 text-2xl font-black text-[#0B3D2E] dark:text-[#F5E18E] text-center tracking-tight">
           UMAR FURNITURE
         </h1>
-        <p className="text-[11px] font-bold tracking-[0.2em] text-[#B8860B] dark:text-[#D4AF37] uppercase text-center mb-1">
+        <p className="text-[11px] font-bold tracking-[0.22em] text-[#5D4037] dark:text-[#D4AF37] uppercase text-center mb-2">
           MANUFACTURING
         </p>
-        <p className="text-xs text-[#4A6356] dark:text-[#A9BDB2] text-center mb-6">
+        <p className="text-xs text-[#5D4037] dark:text-[#A9BDB2] text-center mb-5">
           Kundrathur, Chennai - 600069 • POS & Inventory
         </p>
 

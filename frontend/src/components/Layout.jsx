@@ -81,15 +81,15 @@ export default function Layout() {
   const navItemClass = ({ isActive }) =>
     `h-8 ${isTamil ? 'px-1 lg:px-1.5 xl:px-2 text-[9.5px] lg:text-[10.5px] xl:text-[11px] gap-1' : 'px-1.5 xl:px-2.5 text-[11px] xl:text-xs gap-1 xl:gap-1.5'} rounded-xl font-semibold flex items-center justify-center tracking-tight transition-all flex-shrink-0 whitespace-nowrap ${
       isActive
-        ? 'bg-[#062115] text-[#F5E18E] border border-[#D4AF37]/50 shadow-md font-bold dark:bg-[#D4AF37] dark:text-[#062115]'
-        : 'text-[#4A6356] dark:text-[#A9BDB2] hover:text-[#062115] dark:hover:text-[#F5E18E] hover:bg-[#F2EFE6]/80 dark:hover:bg-[#0D2A1C]'
+        ? 'bg-[#5D4037] text-[#E8C874] border border-[#D4AF37]/60 shadow-md font-bold'
+        : 'text-white/90 hover:text-[#E8C874] hover:bg-[#14523E]'
     }`;
 
   const customNavItemClass = (isActive) =>
     `h-8 ${isTamil ? 'px-1 lg:px-1.5 xl:px-2 text-[9.5px] lg:text-[10.5px] xl:text-[11px] gap-1' : 'px-1.5 xl:px-2.5 text-[11px] xl:text-xs gap-1 xl:gap-1.5'} rounded-xl font-semibold flex items-center justify-center tracking-tight transition-all flex-shrink-0 whitespace-nowrap ${
       isActive
-        ? 'bg-[#062115] text-[#F5E18E] border border-[#D4AF37]/50 shadow-md font-bold dark:bg-[#D4AF37] dark:text-[#062115]'
-        : 'text-[#4A6356] dark:text-[#A9BDB2] hover:text-[#062115] dark:hover:text-[#F5E18E] hover:bg-[#F2EFE6]/80 dark:hover:bg-[#0D2A1C]'
+        ? 'bg-[#5D4037] text-[#E8C874] border border-[#D4AF37]/60 shadow-md font-bold'
+        : 'text-white/90 hover:text-[#E8C874] hover:bg-[#14523E]'
     }`;
 
   // Mobile Drawer Navigation Item
@@ -110,8 +110,8 @@ export default function Layout() {
 
   return (
     <div className="flex flex-col h-screen text-[#1C2736] dark:text-[#F1F5F9] overflow-hidden font-sans">
-      {/* First Row – Top Application Header with Soft Emerald-Ivory Glass */}
-      <header className="h-14 bg-[#F2F7F4]/95 dark:bg-[#061D12]/95 backdrop-blur-md border-b border-[#D4AF37]/25 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2.5 w-full flex-shrink-0 z-30 pt-safe">
+      {/* First Row – Dark Walnut Wood Texture Header */}
+      <header className="h-14 bg-gradient-to-r from-[#3E2723] via-[#4E342E] to-[#5D4037] text-[#E8C874] border-b border-[#D4AF37]/40 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2.5 w-full flex-shrink-0 z-30 pt-safe shadow-md">
         {/* Left: Mobile Hamburger + Brand / Logo + Sync Status */}
         <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
           {/* Mobile Drawer Trigger Hamburger Button */}
@@ -199,8 +199,8 @@ export default function Layout() {
         </div>
       </header>
 
-      {/* Second Row – Main Desktop Navigation Navbar (Water Glass Nav) */}
-      <nav className={`hidden md:flex h-11 water-glass-header ${isTamil ? 'px-1 sm:px-2 md:px-3 gap-0.5' : 'px-2 sm:px-4 md:px-6 gap-0.5 xl:gap-1'} items-center justify-between w-full flex-shrink-0 z-20 overflow-hidden`}>
+      {/* Second Row – Deep Green #0B3D2E Menu Bar */}
+      <nav className={`hidden md:flex h-11 bg-[#0B3D2E] border-b-2 border-[#5D4037] ${isTamil ? 'px-1 sm:px-2 md:px-3 gap-0.5' : 'px-2 sm:px-4 md:px-6 gap-0.5 xl:gap-1'} items-center justify-between w-full flex-shrink-0 z-20 overflow-hidden shadow-sm`}>
         {/* 1. Dashboard */}
         <NavLink to="/" end className={navItemClass}>
           <LayoutDashboard className="w-3.5 h-3.5 flex-shrink-0" />
