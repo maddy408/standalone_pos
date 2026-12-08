@@ -125,7 +125,7 @@ export default function Layout() {
           </button>
 
           <Link to="/" className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 hover:opacity-95 transition-opacity">
-            <UmarLogo size="sm" showText={true} />
+            <UmarLogo size="sm" showText={true} lightText={true} />
           </Link>
 
           {/* Divider */}
@@ -141,19 +141,19 @@ export default function Layout() {
         <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
           {/* Office name & Administrator details */}
           <div className="hidden sm:flex flex-col text-right justify-center">
-            <span className="text-xs font-bold text-[#1C2736] dark:text-[#F1F5F9] leading-tight truncate max-w-[170px]">
+            <span className="text-xs font-bold text-white leading-tight truncate max-w-[170px]">
               {user?.full_name || 'Administrator'}
             </span>
             <div className="flex items-center justify-end gap-1.5 leading-tight mt-0.5">
               {settings?.company_name && (
-                <span className="text-[10px] text-[#5A6B82] dark:text-[#94A3B8] font-medium truncate max-w-[120px]">
+                <span className="text-[10px] text-white/80 font-medium truncate max-w-[120px]">
                   {settings.company_name}
                 </span>
               )}
               {settings?.company_name && (
-                <span className="text-[8px] text-[#0B4228] dark:text-[#D4AF37]">•</span>
+                <span className="text-[8px] text-[#F5E18E]">•</span>
               )}
-              <span className="text-[10px] text-[#0B4228] dark:text-[#D4AF37] capitalize font-bold tracking-wide">
+              <span className="text-[10px] text-[#F5E18E] capitalize font-bold tracking-wide">
                 {user?.role || 'admin'}
               </span>
             </div>

@@ -1,4 +1,4 @@
-export default function UmarLogo({ size = 'md', showText = true, className = '' }) {
+export default function UmarLogo({ size = 'md', showText = true, lightText = false, className = '' }) {
   const sizes = {
     sm: { box: 'w-9 h-9', icon: 18, title: 'text-sm', sub: 'text-[8px]' },
     md: { box: 'w-11 h-11', icon: 22, title: 'text-base', sub: 'text-[9px]' },
@@ -48,10 +48,20 @@ export default function UmarLogo({ size = 'md', showText = true, className = '' 
       </div>
       {showText && (
         <div className="leading-tight">
-          <div className={`${s.title} font-black tracking-wide bg-gradient-to-r from-[#062115] via-[#0F422B] to-[#062115] dark:from-[#F5E18E] dark:via-[#D4AF37] dark:to-[#F5E18E] bg-clip-text text-transparent`}>
+          <div
+            className={`${s.title} font-black tracking-wide ${
+              lightText
+                ? 'text-white drop-shadow-xs'
+                : 'bg-gradient-to-r from-[#062115] via-[#0F422B] to-[#062115] dark:from-[#F5E18E] dark:via-[#D4AF37] dark:to-[#F5E18E] bg-clip-text text-transparent'
+            }`}
+          >
             UMAR FURNITURE
           </div>
-          <div className={`${s.sub} font-bold tracking-[0.22em] text-[#B8860B] dark:text-[#D4AF37] uppercase`}>
+          <div
+            className={`${s.sub} font-bold tracking-[0.22em] uppercase ${
+              lightText ? 'text-[#F5E18E]' : 'text-[#B8860B] dark:text-[#D4AF37]'
+            }`}
+          >
             MANUFACTURING
           </div>
         </div>
