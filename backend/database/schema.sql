@@ -24,10 +24,10 @@ CREATE TABLE users (
 -- Single-row table holding the active business configuration.
 CREATE TABLE business_settings (
     id TINYINT UNSIGNED NOT NULL PRIMARY KEY DEFAULT 1,
-    business_type ENUM('mobile','furniture','food') NOT NULL DEFAULT 'mobile',
-    company_name VARCHAR(150) NOT NULL DEFAULT 'My Business',
-    company_address VARCHAR(255) NULL,
-    company_phone VARCHAR(30) NULL,
+    business_type ENUM('mobile','furniture','food') NOT NULL DEFAULT 'furniture',
+    company_name VARCHAR(150) NOT NULL DEFAULT 'UMAR FURNITURE MANUFACTURING',
+    company_address VARCHAR(255) NULL DEFAULT '600069, Seven Hills Nagar, Thandalam, Kundrathur, Chennai, Tamil Nadu 600069',
+    company_phone VARCHAR(60) NULL DEFAULT '76959 84435 / 83445 55561 / 82206 06527',
     company_gstin VARCHAR(20) NULL,
     invoice_prefix VARCHAR(10) NOT NULL DEFAULT 'INV',
     invoice_next_number INT UNSIGNED NOT NULL DEFAULT 1,

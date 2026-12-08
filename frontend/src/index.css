@@ -3,31 +3,33 @@
 @tailwind utilities;
 
 :root {
-  --bg-main: #FFFFFF;
-  --card-bg: rgba(255, 255, 255, 0.85);
-  --secondary-surface: #F0F6FC;
-  --border-color: rgba(255, 255, 255, 0.95);
-  --text-main: #1C2736;
-  --text-secondary: #5A6B82;
-  --primary-color: #0A4174;
-  --primary-hover: #062E52;
-  --text-on-primary: #FFFFFF;
+  --bg-main: #FAF8F2;
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --secondary-surface: #F2EFE6;
+  --border-color: rgba(212, 175, 55, 0.30);
+  --text-main: #0D2218;
+  --text-secondary: #4A6356;
+  --primary-color: #062115;
+  --primary-hover: #0B3522;
+  --accent-gold: #D4AF37;
+  --text-on-primary: #F5E18E;
   --surface: #FFFFFF;
-  --surface-alt: #F0F6FC;
+  --surface-alt: #F5F2E9;
 }
 
 .dark {
-  --bg-main: #0A121D;
-  --card-bg: rgba(18, 30, 44, 0.70);
-  --secondary-surface: #1A2A3D;
-  --border-color: rgba(34, 53, 75, 0.80);
-  --text-main: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --primary-color: #4A8CD2;
-  --primary-hover: #6BA3E0;
-  --text-on-primary: #0B131E;
-  --surface: #121E2C;
-  --surface-alt: #1A2A3D;
+  --bg-main: #04120B;
+  --card-bg: rgba(8, 30, 20, 0.85);
+  --secondary-surface: #0D2A1C;
+  --border-color: rgba(212, 175, 55, 0.25);
+  --text-main: #F7F4EB;
+  --text-secondary: #A9BDB2;
+  --primary-color: #D4AF37;
+  --primary-hover: #E5C158;
+  --accent-gold: #D4AF37;
+  --text-on-primary: #062115;
+  --surface: #081E14;
+  --surface-alt: #0D2A1C;
 }
 
 html, body, #root {
@@ -41,16 +43,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Pure White Crystal Water Glass Background */
+/* Umar Furniture Warm Ivory & Gold Luxury Background */
 body,
 .glass-theme,
 .glass-theme body {
   background: 
     radial-gradient(1200px circle at 15% 10%, #FFFFFF 0%, transparent 60%),
-    radial-gradient(1000px circle at 85% 15%, rgba(186, 230, 253, 0.55) 0%, transparent 55%),
-    radial-gradient(900px circle at 50% 50%, rgba(224, 242, 254, 0.45) 0%, transparent 65%),
-    radial-gradient(750px circle at 20% 85%, rgba(207, 250, 254, 0.50) 0%, transparent 55%),
-    linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 35%, #F0FDFA 70%, #FAF5FF 100%) !important;
+    radial-gradient(1000px circle at 85% 15%, rgba(212, 175, 55, 0.14) 0%, transparent 55%),
+    radial-gradient(900px circle at 50% 50%, rgba(11, 53, 34, 0.05) 0%, transparent 65%),
+    linear-gradient(135deg, #FAF8F2 0%, #F4EFE2 50%, #F9F6EE 100%) !important;
   background-attachment: fixed !important;
 }
 
@@ -59,9 +60,9 @@ body,
 .dark.glass-theme,
 .dark.glass-theme body {
   background: 
-    radial-gradient(1200px circle at 20% 15%, rgba(30, 58, 95, 0.45) 0%, transparent 60%),
-    radial-gradient(1000px circle at 80% 25%, rgba(15, 32, 54, 0.55) 0%, transparent 55%),
-    linear-gradient(145deg, #070D15 0%, #0B131E 50%, #0F1A28 100%) !important;
+    radial-gradient(1200px circle at 20% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
+    radial-gradient(1000px circle at 80% 25%, rgba(11, 53, 34, 0.45) 0%, transparent 55%),
+    linear-gradient(145deg, #04120B 0%, #062115 50%, #092B1C 100%) !important;
   background-attachment: fixed !important;
 }
 

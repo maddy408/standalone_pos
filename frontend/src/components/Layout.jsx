@@ -7,6 +7,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { changeLanguage } from '../i18n';
 import SyncStatusBadge from './SyncStatusBadge';
 import PwaInstallPrompt from './PwaInstallPrompt';
+import UmarLogo from './UmarLogo';
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -80,31 +81,31 @@ export default function Layout() {
   const navItemClass = ({ isActive }) =>
     `h-8 ${isTamil ? 'px-1 lg:px-1.5 xl:px-2 text-[9.5px] lg:text-[10.5px] xl:text-[11px] gap-1' : 'px-1.5 xl:px-2.5 text-[11px] xl:text-xs gap-1 xl:gap-1.5'} rounded-xl font-semibold flex items-center justify-center tracking-tight transition-all flex-shrink-0 whitespace-nowrap ${
       isActive
-        ? 'bg-[#0A4174] text-white shadow-md font-bold dark:bg-[#4A8CD2] dark:text-[#0B131E]'
-        : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8]/80 dark:hover:bg-[#1A2A3D]'
+        ? 'bg-[#062115] text-[#F5E18E] border border-[#D4AF37]/50 shadow-md font-bold dark:bg-[#D4AF37] dark:text-[#062115]'
+        : 'text-[#4A6356] dark:text-[#A9BDB2] hover:text-[#062115] dark:hover:text-[#F5E18E] hover:bg-[#F2EFE6]/80 dark:hover:bg-[#0D2A1C]'
     }`;
 
   const customNavItemClass = (isActive) =>
     `h-8 ${isTamil ? 'px-1 lg:px-1.5 xl:px-2 text-[9.5px] lg:text-[10.5px] xl:text-[11px] gap-1' : 'px-1.5 xl:px-2.5 text-[11px] xl:text-xs gap-1 xl:gap-1.5'} rounded-xl font-semibold flex items-center justify-center tracking-tight transition-all flex-shrink-0 whitespace-nowrap ${
       isActive
-        ? 'bg-[#0A4174] text-white shadow-md font-bold dark:bg-[#4A8CD2] dark:text-[#0B131E]'
-        : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8]/80 dark:hover:bg-[#1A2A3D]'
+        ? 'bg-[#062115] text-[#F5E18E] border border-[#D4AF37]/50 shadow-md font-bold dark:bg-[#D4AF37] dark:text-[#062115]'
+        : 'text-[#4A6356] dark:text-[#A9BDB2] hover:text-[#062115] dark:hover:text-[#F5E18E] hover:bg-[#F2EFE6]/80 dark:hover:bg-[#0D2A1C]'
     }`;
 
   // Mobile Drawer Navigation Item
   const drawerItemClass = (isActive) =>
     `flex items-center justify-between p-3 rounded-2xl text-sm font-semibold transition-all active:scale-[0.98] ${
       isActive
-        ? 'bg-[#0A4174] text-white shadow-md font-bold dark:bg-[#4A8CD2] dark:text-[#0B131E]'
-        : 'text-[#1C2736] dark:text-[#F1F5F9] hover:bg-[#E2EDF8]/60 dark:hover:bg-[#1A2A3D]/70'
+        ? 'bg-[#062115] text-[#F5E18E] border border-[#D4AF37]/50 shadow-md font-bold dark:bg-[#D4AF37] dark:text-[#062115]'
+        : 'text-[#0D2218] dark:text-[#F7F4EB] hover:bg-[#F2EFE6]/60 dark:hover:bg-[#0D2A1C]/70'
     }`;
 
   // Mobile Bottom Navigation Tab Class
   const bottomTabClass = ({ isActive }) =>
     `flex-1 py-1.5 flex flex-col items-center justify-center gap-1 text-[10px] font-bold transition-all relative ${
       isActive
-        ? 'text-[#0A4174] dark:text-[#4A8CD2]'
-        : 'text-[#5A6B82] dark:text-[#94A3B8] opacity-75'
+        ? 'text-[#062115] dark:text-[#D4AF37]'
+        : 'text-[#4A6356] dark:text-[#A9BDB2] opacity-75'
     }`;
 
   return (
@@ -124,12 +125,7 @@ export default function Layout() {
           </button>
 
           <Link to="/" className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 hover:opacity-95 transition-opacity">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0A4174] to-[#062E52] dark:from-[#4A8CD2] dark:to-[#0A4174] text-white dark:text-[#0B131E] flex items-center justify-center font-black text-xs shadow-md">
-              UP
-            </div>
-            <span className="text-sm font-black text-[#1C2736] dark:text-[#F1F5F9] tracking-tight leading-none">
-              {t('app_name')}
-            </span>
+            <UmarLogo size="sm" showText={true} />
           </Link>
 
           {/* Divider */}

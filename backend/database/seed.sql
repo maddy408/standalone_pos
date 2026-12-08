@@ -4,8 +4,8 @@ USE universal_pos;
 INSERT INTO users (username, password_hash, full_name, role) VALUES
 ('admin', '$2y$10$nxT3MRGKfrG29gxT.ZHfMufsffrgHheqK5S9bvDYrkqAm.7XD3s..', 'Administrator', 'admin');
 
-INSERT INTO business_settings (id, business_type, company_name, invoice_prefix, invoice_next_number)
-VALUES (1, 'mobile', 'My Business', 'INV', 1);
+INSERT INTO business_settings (id, business_type, company_name, company_address, company_phone, invoice_prefix, invoice_next_number)
+VALUES (1, 'furniture', 'UMAR FURNITURE MANUFACTURING', '600069, Seven Hills Nagar, Thandalam, Kundrathur, Chennai - 600069', '76959 84435 / 83445 55561 / 82206 06527', 'UF', 1);
 
 -- ---------------------------------------------------------------------------
 -- Granular permissions and the default per-role matrix
@@ -72,7 +72,7 @@ INSERT INTO income_categories (name) VALUES ('Sales'), ('Service Charges'), ('Ot
 
 INSERT INTO categories (business_type, name) VALUES
 ('mobile', 'Smartphones'), ('mobile', 'Accessories'), ('mobile', 'Tablets'),
-('furniture', 'Sofas'), ('furniture', 'Beds'), ('furniture', 'Dining Sets'), ('furniture', 'Chairs'),
+('furniture', 'Sofas'), ('furniture', 'Cots & Beds'), ('furniture', 'Wardrobes & Bero'), ('furniture', 'TV Showcase'), ('furniture', 'Tables & Dressing'), ('furniture', 'Pooja Room'), ('furniture', 'Customised Collection'),
 ('food', 'Starters'), ('food', 'Main Course'), ('food', 'Beverages'), ('food', 'Desserts');
 
 INSERT INTO brands (name, business_type) VALUES

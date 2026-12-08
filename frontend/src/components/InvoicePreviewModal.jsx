@@ -162,18 +162,14 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
             className="bg-white text-black p-5 rounded-xl border border-slate-200 font-mono text-xs shadow-inner"
           >
             <h2 className="text-center font-bold text-base mb-1 tracking-tight">
-              {settings?.company_name || 'My Business'}
+              {settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}
             </h2>
-            {settings?.company_address && (
-              <div className="text-center text-[11px] text-neutral-600">
-                {settings.company_address}
-              </div>
-            )}
-            {settings?.company_phone && (
-              <div className="text-center text-[11px] text-neutral-600">
-                {settings.company_phone}
-              </div>
-            )}
+            <div className="text-center text-[11px] text-neutral-600">
+              {settings?.company_address || 'Seven Hills Nagar, Thandalam, Kundrathur, Chennai - 600069'}
+            </div>
+            <div className="text-center text-[11px] text-neutral-600">
+              {settings?.company_phone || '76959 84435 / 83445 55561 / 82206 06527'}
+            </div>
 
             <hr className="my-2 border-t border-dashed border-black" />
 
@@ -253,6 +249,9 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
             )}
 
             <hr className="my-2 border-t border-dashed border-black" />
+            <div className="text-center text-[10px] font-semibold">
+              3 Years Warranty • Bajaj Finserv EMI Available
+            </div>
             <div className="text-center text-[11px] font-medium pt-0.5">
               {t('receipt.thank_you')}
             </div>
