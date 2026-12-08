@@ -215,7 +215,57 @@ export default function Invoices() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] shadow-sm">
+      {/* Mobile Card View */}
+      <div className="md:hidden space-y-2.5">
+        {filteredInvoices.map((inv) => (
+          <div key={inv.id} className="water-glass-card p-3.5 rounded-2xl space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono font-bold text-xs text-[#0B3D2E] dark:text-[#D4AF37]">
+                {inv.invoice_no}
+              </span>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                inv.status === 'cancelled'
+                  ? 'bg-red-100 text-red-700'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}>
+                {inv.status}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs">
+              <div>
+                <div className="font-semibold text-[#1C2736] dark:text-[#F1F5F9]">
+                  {inv.customer_name || t('invoices.walk_in')}
+                </div>
+                <div className="text-[10px] text-[#5A6B82]">
+                  {new Date(inv.created_at).toLocaleString()}
+                </div>
+              </div>
+              <div className="text-right font-black text-sm text-[#0B3D2E] dark:text-[#D4AF37]">
+                {formatCurrency(inv.grand_total, currency)}
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-[#DCE5EF]/60">
+              <button
+                onClick={() => openView(inv.id)}
+                className="px-3 py-1 rounded-lg bg-[#0B3D2E] text-white text-[11px] font-bold"
+              >
+                View
+              </button>
+              <button
+                onClick={() => openPrint(inv.id)}
+                className="px-3 py-1 rounded-lg border border-[#5D4037] text-[#5D4037] dark:text-[#F5E18E] text-[11px] font-bold"
+              >
+                Print
+              </button>
+            </div>
+          </div>
+        ))}
+        {filteredInvoices.length === 0 && (
+          <div className="text-center py-8 text-xs text-[#5A6B82]">No invoices found</div>
+        )}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] shadow-sm">
         <table className="min-w-full text-xs">
           <thead className="bg-[#F4F7FB] dark:bg-[#1A2A3D] text-left font-semibold text-[#5A6B82] dark:text-[#94A3B8]">
             <tr>
