@@ -7,6 +7,7 @@ import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
 import { enqueueOutboxItem, newUuid } from '../db/db';
 import { refreshPendingCount } from '../db/syncService';
+import { fetchWithCache } from '../utils/offlineData';
 
 const BLANK_FORM = {
   id: null,
@@ -26,10 +27,10 @@ export default function Income() {
   const [isEditing, setIsEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const load = () => api.get('/income').then(({ data }) => setRows(data)).catch(() => {});
+  const load = () => fetchWithCache('/income', 'income').then(({ data }) => setRows(data)).catch(() => {});
   useEffect(() => {
     load();
-    api.get('/lookup/income-categories').then(({ data }) => setCategories(data));
+    fetchWithCache('/lookup/income-categories', 'income_categories').then(({ data }) => setCategories(data)).catch(() => {});
   }, []);
 
   const submit = async (e) => {
@@ -132,14 +133,14 @@ export default function Income() {
       <div className="lg:col-span-3 flex items-center gap-2 pb-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
         <Link
           to="/expenses"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
         >
           <ArrowDownCircle className="w-3.5 h-3.5" />
           <span>Expenses</span>
         </Link>
         <Link
           to="/income"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-xs"
         >
           <ArrowUpCircle className="w-3.5 h-3.5" />
           <span>Income</span>
@@ -180,7 +181,7 @@ export default function Income() {
                     <div className="flex items-center justify-center gap-1.5">
                       <button
                         onClick={() => startEdit(r)}
-                        className="p-1 rounded-md text-[#5A6B82] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] transition-colors"
+                        className="p-1 rounded-md text-[#5A6B82] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
                         title="Edit income"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -260,7 +261,7 @@ export default function Income() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex-1 rounded-md bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] py-2 text-xs font-bold transition-colors disabled:opacity-50"
+            className="flex-1 rounded-md bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] py-2 text-xs font-bold transition-colors disabled:opacity-50"
           >
             {submitting ? 'Saving...' : isEditing ? 'Update Income' : t('common.save')}
           </button>

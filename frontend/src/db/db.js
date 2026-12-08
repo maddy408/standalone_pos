@@ -1,7 +1,17 @@
 import { openDB } from 'idb';
 
 const DB_NAME = 'universal_pos_offline';
-const DB_VERSION = 2;
+const DB_VERSION = 4;
+
+// Every business entity list that a screen needs to keep working offline.
+// Each gets its own keyPath:'id' object store via the generic helpers below —
+// no more hand-writing a cache{Entity}/getCached{Entity} pair per module.
+const GENERIC_STORES = [
+  'suppliers', 'purchases', 'invoices', 'expenses', 'income',
+  'customer_payments', 'supplier_payments', 'orders', 'van_orders',
+  'day_returns', 'vehicles', 'brands', 'units', 'tax_rates', 'payment_methods',
+  'audit_log',
+];
 
 let dbPromise = null;
 
@@ -16,6 +26,8 @@ export function getDb() {
 
           db.createObjectStore('customers', { keyPath: 'id' });
 
+          // Offline write queue. client_id is the browser-generated uuid used
+          // for idempotency on the server, so a retried push never double-applies.
           const outbox = db.createObjectStore('outbox', { keyPath: 'client_id' });
           outbox.createIndex('status', 'status');
           outbox.createIndex('created_at', 'created_at');
@@ -28,26 +40,66 @@ export function getDb() {
             db.createObjectStore('categories', { keyPath: 'id' });
           }
         }
+        if (oldVersion < 3) {
+          for (const name of GENERIC_STORES) {
+            if (!db.objectStoreNames.contains(name)) {
+              db.createObjectStore(name, { keyPath: 'id' });
+            }
+          }
+        }
+        if (oldVersion < 4) {
+          for (const name of ['expense_categories', 'income_categories', 'stock_movements', 'users']) {
+            if (!db.objectStoreNames.contains(name)) {
+              db.createObjectStore(name, { keyPath: 'id' });
+            }
+          }
+        }
       },
     });
   }
   return dbPromise;
 }
 
-// --- Categories cache -------------------------------------------------
+// --- Generic per-entity cache (suppliers, purchases, invoices, expenses,
+// income, payments, orders, van sales, masters, ...) ------------------------
+//
+// One store per entity, all keyed by server `id`. Offline-created rows don't
+// have a server id yet, so they're tracked separately in the outbox and
+// merged into the UI list by the page itself (see utils/offlineData.js).
 
-export async function cacheCategories(categories) {
+export async function cacheList(storeName, rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return;
   const db = await getDb();
-  const tx = db.transaction('categories', 'readwrite');
-  for (const c of categories) {
-    await tx.store.put(c);
+  const tx = db.transaction(storeName, 'readwrite');
+  for (const row of rows) {
+    if (row && row.id != null) await tx.store.put(row);
   }
   await tx.done;
 }
 
-export async function getCachedCategories() {
+export async function getCachedList(storeName) {
   const db = await getDb();
-  return db.getAll('categories');
+  return db.getAll(storeName);
+}
+
+export async function putCachedItem(storeName, row) {
+  const db = await getDb();
+  await db.put(storeName, row);
+}
+
+export async function deleteCachedItem(storeName, id) {
+  const db = await getDb();
+  await db.delete(storeName, id);
+}
+
+// --- Categories cache -------------------------------------------------
+
+export async function cacheCategories(categories) {
+  return cacheList('categories', categories);
+}
+
+export async function getCachedCategories() {
+  return getCachedList('categories');
 }
 
 // --- Products cache ---------------------------------------------------
@@ -107,6 +159,24 @@ export async function addLocalCustomer(customer) {
   await db.put('customers', customer);
 }
 
+/** Applies a local balance delta so collections/credit sales reflect
+ * immediately offline, without waiting for a server round-trip. */
+export async function applyLocalCustomerBalanceDelta(customerId, delta) {
+  const db = await getDb();
+  const customer = await db.get('customers', customerId);
+  if (!customer) return;
+  customer.balance = Number(customer.balance || 0) + delta;
+  await db.put('customers', customer);
+}
+
+export async function applyLocalSupplierBalanceDelta(supplierId, delta) {
+  const db = await getDb();
+  const supplier = await db.get('suppliers', supplierId);
+  if (!supplier) return;
+  supplier.balance = Number(supplier.balance || 0) + delta;
+  await db.put('suppliers', supplier);
+}
+
 // --- Settings / meta cache ---------------------------------------------
 
 export async function cacheSettings(settings) {
@@ -117,6 +187,19 @@ export async function cacheSettings(settings) {
 export async function getCachedSettings() {
   const db = await getDb();
   const row = await db.get('meta', 'settings');
+  return row?.value ?? null;
+}
+
+/** Generic cached-value accessors for anything that isn't a list of
+ * records — e.g. the last successful dashboard summary or a report result. */
+export async function cacheMeta(key, value) {
+  const db = await getDb();
+  await db.put('meta', { key, value });
+}
+
+export async function getCachedMeta(key) {
+  const db = await getDb();
+  const row = await db.get('meta', key);
   return row?.value ?? null;
 }
 
@@ -154,6 +237,13 @@ export async function getPendingOutboxItems() {
   return all
     .filter((i) => i.status === 'pending' || i.status === 'failed')
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+}
+
+/** Pending/failed outbox items of one type — lets a screen show its own
+ * not-yet-synced rows alongside the server-confirmed ones. */
+export async function getPendingOutboxItemsByType(type) {
+  const all = await getPendingOutboxItems();
+  return all.filter((i) => i.type === type);
 }
 
 export async function getAllOutboxItems() {

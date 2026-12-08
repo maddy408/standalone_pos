@@ -138,12 +138,12 @@ export default function ImageOcrModal({ isOpen, onClose, products, onAddProduct 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
           <div className="flex items-center gap-2">
-            <Image className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <Image className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
             <h3 className="font-bold text-sm text-[#1C2736] dark:text-[#F1F5F9]">
               Image Text OCR & Auto Product Add
             </h3>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg text-[#5A6B82] hover:bg-[#E2EDF8]">
+          <button onClick={onClose} className="p-1 rounded-lg text-[#5A6B82] hover:bg-[#E6F2EB]">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -153,7 +153,7 @@ export default function ImageOcrModal({ isOpen, onClose, products, onAddProduct 
           {/* File Picker Area */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-[#DCE5EF] dark:border-[#22354B] hover:border-[#0A4174] dark:hover:border-[#4A8CD2] rounded-xl p-4 text-center cursor-pointer transition-colors bg-[#F4F7FB]/50 dark:bg-[#1A2A3D]/30"
+            className="border-2 border-dashed border-[#DCE5EF] dark:border-[#22354B] hover:border-[#0B4228] dark:hover:border-[#D4AF37] rounded-xl p-4 text-center cursor-pointer transition-colors bg-[#F4F7FB]/50 dark:bg-[#1A2A3D]/30"
           >
             <input
               ref={fileInputRef}
@@ -173,7 +173,7 @@ export default function ImageOcrModal({ isOpen, onClose, products, onAddProduct 
               </div>
             ) : (
               <div className="space-y-1.5 py-4">
-                <UploadCloud className="w-8 h-8 mx-auto text-[#0A4174] dark:text-[#4A8CD2]" />
+                <UploadCloud className="w-8 h-8 mx-auto text-[#0B4228] dark:text-[#D4AF37]" />
                 <p className="text-xs font-bold text-[#1C2736] dark:text-[#F1F5F9]">
                   Click to upload a receipt, product tag, or invoice photo
                 </p>
@@ -188,7 +188,7 @@ export default function ImageOcrModal({ isOpen, onClose, products, onAddProduct 
               type="button"
               onClick={runOcr}
               disabled={processing}
-              className="w-full py-2 rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="w-full py-2 rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               {processing ? (
                 <span>{progressStatus || 'Analyzing Image...'}</span>
@@ -229,7 +229,7 @@ export default function ImageOcrModal({ isOpen, onClose, products, onAddProduct 
                   <button
                     type="button"
                     onClick={handleAddAll}
-                    className="text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline flex items-center gap-1"
                   >
                     <ShoppingCart className="w-3 h-3" /> Add All to Cart
                   </button>
@@ -249,7 +249,7 @@ export default function ImageOcrModal({ isOpen, onClose, products, onAddProduct 
                     <button
                       type="button"
                       onClick={() => handleAddAndClose(product)}
-                      className="px-2.5 py-1 rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] text-white text-xs font-bold"
+                      className="px-2.5 py-1 rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] text-white text-xs font-bold"
                     >
                       + Add to Cart
                     </button>

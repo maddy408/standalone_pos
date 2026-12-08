@@ -144,7 +144,7 @@ export default function OrderPreviewModal({ order, settings, onClose }) {
                   onClick={() => setPaperSize(size)}
                   className={`px-2 py-0.5 rounded capitalize font-bold transition-all ${
                     paperSize === size
-                      ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-2xs'
+                      ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-2xs'
                       : 'text-[#5A6B82] hover:text-[#1C2736]'
                   }`}
                 >
@@ -287,7 +287,7 @@ export default function OrderPreviewModal({ order, settings, onClose }) {
             <button
               type="button"
               onClick={handleShare}
-              className="py-2.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#1A2A3D] text-[#0A4174] dark:text-[#4A8CD2] hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all"
+              className="py-2.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#1A2A3D] text-[#0B4228] dark:text-[#D4AF37] hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all"
             >
               {copied ? (
                 <>

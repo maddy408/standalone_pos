@@ -76,12 +76,12 @@ export default function MasterSettings() {
       <div className="flex items-center justify-between gap-4 border-b border-[#DCE5EF] dark:border-[#22354B] pb-3">
         {/* Left: Navigation Tabs */}
         <div className="flex items-center gap-2">
-          <span className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-xs">
+          <span className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-xs">
             General Settings
           </span>
           <Link
             to="/users"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
           >
             <UsersIcon className="w-3.5 h-3.5" />
             <span>Users & Roles</span>
@@ -92,9 +92,9 @@ export default function MasterSettings() {
         <div className="flex items-center gap-3">
           <Link
             to="/users"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#121E2C] border border-[#DCE5EF] dark:border-[#22354B] text-[#1C2736] dark:text-[#F1F5F9] text-xs font-bold hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] hover:border-[#0A4174] dark:hover:border-[#4A8CD2] transition-all shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#121E2C] border border-[#DCE5EF] dark:border-[#22354B] text-[#1C2736] dark:text-[#F1F5F9] text-xs font-bold hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] hover:border-[#0B4228] dark:hover:border-[#D4AF37] transition-all shadow-xs"
           >
-            <UsersIcon className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <UsersIcon className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
             <span>Manage Users & Roles</span>
           </Link>
 
@@ -124,7 +124,7 @@ export default function MasterSettings() {
               onClick={() => handleBusinessTypeChange(bt)}
               className={`rounded-xl border px-4 py-3 text-xs font-bold transition-all ${
                 form.business_type === bt
-                  ? 'border-[#0A4174] bg-[#E2EDF8] text-[#0A4174] dark:border-[#4A8CD2] dark:bg-[#1A2A3D] dark:text-[#4A8CD2] shadow-sm'
+                  ? 'border-[#0B4228] bg-[#E6F2EB] text-[#0B4228] dark:border-[#D4AF37] dark:bg-[#1A2A3D] dark:text-[#D4AF37] shadow-sm'
                   : 'border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#0B131E] text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#F4F7FB] dark:hover:bg-[#1A2A3D]'
               }`}
             >
@@ -133,14 +133,14 @@ export default function MasterSettings() {
           ))}
         </div>
         {confirmSwitch && (
-          <div className="mt-3 rounded-xl bg-[#E2EDF8] dark:bg-[#1A2A3D] p-4 text-xs space-y-2 border border-[#DCE5EF] dark:border-[#22354B]">
+          <div className="mt-3 rounded-xl bg-[#E6F2EB] dark:bg-[#1A2A3D] p-4 text-xs space-y-2 border border-[#DCE5EF] dark:border-[#22354B]">
             <p className="font-medium text-[#1C2736] dark:text-[#F1F5F9]">
               {t('settings.business_switch_confirm', { type: t(`settings.${confirmSwitch}`) })}
             </p>
             <div className="flex gap-2 pt-1">
               <button
                 onClick={confirmBusinessTypeSwitch}
-                className="rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold px-4 py-2 text-xs shadow-sm"
+                className="rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold px-4 py-2 text-xs shadow-sm"
               >
                 {t('common.confirm')}
               </button>
@@ -158,7 +158,7 @@ export default function MasterSettings() {
       {/* Company Profile */}
       <section className="rounded-2xl bg-white dark:bg-[#121E2C] p-6 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
         <div className="flex items-center gap-2 pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
-          <Building className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+          <Building className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
           <h2 className="text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">{t('settings.company_profile')}</h2>
         </div>
         <div className="space-y-3 text-xs">
@@ -168,13 +168,13 @@ export default function MasterSettings() {
               <input
                 value={form[field] || ''}
                 onChange={(e) => set(field, e.target.value)}
-                className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-2 focus:ring-[#0A4174]/30 focus:border-[#0A4174] focus:outline-none"
+                className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-2 focus:ring-[#0B4228]/30 focus:border-[#0B4228] focus:outline-none"
               />
             </div>
           ))}
           <button
             onClick={() => save(form)}
-            className="rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold px-5 py-2.5 text-xs shadow-sm transition-colors"
+            className="rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold px-5 py-2.5 text-xs shadow-sm transition-colors"
           >
             {t('common.save')}
           </button>
@@ -184,7 +184,7 @@ export default function MasterSettings() {
       {/* Invoice Settings */}
       <section className="rounded-2xl bg-white dark:bg-[#121E2C] p-6 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
         <div className="flex items-center gap-2 pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
-          <Receipt className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+          <Receipt className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
           <h2 className="text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">{t('settings.invoice_settings')}</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
@@ -193,7 +193,7 @@ export default function MasterSettings() {
             <input
               value={form.invoice_prefix || ''}
               onChange={(e) => set('invoice_prefix', e.target.value)}
-              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             />
           </div>
           <div>
@@ -201,7 +201,7 @@ export default function MasterSettings() {
             <input
               value={form.currency_symbol || ''}
               onChange={(e) => set('currency_symbol', e.target.value)}
-              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             />
           </div>
           <div>
@@ -210,13 +210,13 @@ export default function MasterSettings() {
               type="number"
               value={form.low_stock_threshold || 0}
               onChange={(e) => set('low_stock_threshold', e.target.value)}
-              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             />
           </div>
         </div>
         <button
           onClick={() => save(form)}
-          className="rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold px-5 py-2.5 text-xs shadow-sm transition-colors"
+          className="rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold px-5 py-2.5 text-xs shadow-sm transition-colors"
         >
           {t('common.save')}
         </button>
@@ -225,7 +225,7 @@ export default function MasterSettings() {
       {/* Language & Theme Configuration */}
       <section className="rounded-2xl bg-white dark:bg-[#121E2C] p-6 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
         <div className="flex items-center gap-2 pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
-          <Globe className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+          <Globe className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
           <h2 className="text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">
             {t('settings.language')} &amp; {t('settings.theme')}
           </h2>
@@ -236,7 +236,7 @@ export default function MasterSettings() {
             <select
               value={i18n.language}
               onChange={(e) => changeLanguage(e.target.value)}
-              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174]"
+              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228]"
             >
               <option value="en">English (EN)</option>
               <option value="ta">தமிழ் (TA)</option>
@@ -247,7 +247,7 @@ export default function MasterSettings() {
             <select
               value={theme}
               onChange={(e) => setTheme(e.target.value)}
-              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174]"
+              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228]"
             >
               <option value="light">Light Mode (White + Royal Blue)</option>
               <option value="dark">Dark Mode (Deep Dark + Royal Blue)</option>
@@ -259,7 +259,7 @@ export default function MasterSettings() {
       {/* Printer & Scanner Setup */}
       <section className="rounded-2xl bg-white dark:bg-[#121E2C] p-6 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
         <div className="flex items-center gap-2 pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
-          <Printer className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+          <Printer className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
           <h2 className="text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">{t('settings.printer_scanner')}</h2>
         </div>
         <div className="space-y-3 text-xs">
@@ -268,7 +268,7 @@ export default function MasterSettings() {
             <select
               value={form.receipt_paper_width || '80mm'}
               onChange={(e) => set('receipt_paper_width', e.target.value)}
-              className="w-44 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0A4174]"
+              className="w-44 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0B4228]"
             >
               <option value="58mm">{t('settings.paper_58mm')}</option>
               <option value="80mm">{t('settings.paper_80mm')}</option>
@@ -280,7 +280,7 @@ export default function MasterSettings() {
               type="checkbox"
               checked={!!Number(form.auto_print_on_sale)}
               onChange={(e) => set('auto_print_on_sale', e.target.checked ? 1 : 0)}
-              className="rounded accent-[#0A4174]"
+              className="rounded accent-[#0B4228]"
             />
             <span>{t('settings.auto_print')}</span>
           </label>
@@ -289,7 +289,7 @@ export default function MasterSettings() {
             <select
               value={form.barcode_scanner_mode || 'keyboard_wedge'}
               onChange={(e) => set('barcode_scanner_mode', e.target.value)}
-              className="w-64 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0A4174]"
+              className="w-64 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-1 focus:ring-[#0B4228]"
             >
               <option value="keyboard_wedge">{t('settings.scanner_keyboard')}</option>
               <option value="camera">{t('settings.scanner_camera')}</option>
@@ -300,7 +300,7 @@ export default function MasterSettings() {
           </div>
           <button
             onClick={() => save(form)}
-            className="rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold px-5 py-2.5 text-xs shadow-sm transition-colors"
+            className="rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold px-5 py-2.5 text-xs shadow-sm transition-colors"
           >
             {t('common.save')}
           </button>
@@ -311,13 +311,13 @@ export default function MasterSettings() {
       <section className="rounded-2xl bg-white dark:bg-[#121E2C] p-6 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
           <div className="flex items-center gap-2">
-            <RefreshCw className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <RefreshCw className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
             <h2 className="text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">{t('settings.offline_sync')}</h2>
           </div>
           <button
             onClick={() => syncNow({ silent: true })}
             disabled={syncStatus?.syncing || !syncStatus?.online}
-            className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#0B131E] px-3.5 py-1.5 text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] disabled:opacity-50 transition-colors shadow-sm"
+            className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#0B131E] px-3.5 py-1.5 text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] disabled:opacity-50 transition-colors shadow-sm"
           >
             {syncStatus?.syncing ? t('sync.syncing') : t('sync.sync_now')}
           </button>
@@ -336,7 +336,7 @@ export default function MasterSettings() {
                 className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs ${
                   item.status === 'failed'
                     ? 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/20'
-                    : 'border-[#DCE5EF] dark:border-[#22354B] bg-[#E2EDF8]/60 dark:bg-[#1A2A3D]'
+                    : 'border-[#DCE5EF] dark:border-[#22354B] bg-[#E6F2EB]/60 dark:bg-[#1A2A3D]'
                 }`}
               >
                 <div>
@@ -346,7 +346,7 @@ export default function MasterSettings() {
                 </div>
                 <div className="flex gap-2">
                   {item.status === 'failed' && (
-                    <button onClick={() => retryItem(item.client_id)} className="text-[#0A4174] dark:text-[#4A8CD2] font-bold hover:underline">{t('common.retry')}</button>
+                    <button onClick={() => retryItem(item.client_id)} className="text-[#0B4228] dark:text-[#D4AF37] font-bold hover:underline">{t('common.retry')}</button>
                   )}
                   <button onClick={() => discardItem(item.client_id)} className="text-red-500 font-bold hover:underline">{t('common.discard')}</button>
                 </div>

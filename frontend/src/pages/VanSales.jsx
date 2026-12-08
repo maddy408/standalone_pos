@@ -19,7 +19,7 @@ function today() {
 
 const STATUS_BADGE = {
   pending: 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400',
-  loaded: 'bg-[#E2EDF8] text-[#0A4174] dark:bg-[#1A2A3D] dark:text-[#4A8CD2]',
+  loaded: 'bg-[#E6F2EB] text-[#0B4228] dark:bg-[#1A2A3D] dark:text-[#D4AF37]',
   completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400',
   cancelled: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400',
   closed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400',
@@ -60,7 +60,7 @@ export default function VanSales() {
     <div>
       <div className="mb-4">
         <h1 className="text-xl font-bold flex items-center gap-2">
-          <Truck className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />
+          <Truck className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />
           {t('van_sales.title')}
         </h1>
         <p className="text-xs text-[#5A6B82] dark:text-[#94A3B8] mt-0.5">{t('van_sales.subtitle')}</p>
@@ -72,7 +72,7 @@ export default function VanSales() {
             key={key}
             onClick={() => setTab(key)}
             className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-              tab === key ? 'bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E]' : 'border border-[#DCE5EF] dark:border-[#22354B]'
+              tab === key ? 'bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E]' : 'border border-[#DCE5EF] dark:border-[#22354B]'
             }`}
           >
             {t(`van_sales.tabs.${key}`)}
@@ -365,14 +365,14 @@ function OrdersTab({ vehicles, products, employees = [], eligibleOrders = [], on
       {canManage && (
         <div className="lg:col-span-5">
           <div className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] p-4">
-            <h3 className="mb-3 font-bold text-sm flex items-center gap-1.5 text-[#0A4174] dark:text-[#4A8CD2]">
+            <h3 className="mb-3 font-bold text-sm flex items-center gap-1.5 text-[#0B4228] dark:text-[#D4AF37]">
               <Plus className="w-4 h-4" /> {t('van_sales.new_order')}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-3">
               {/* KC Agency Order Selection -> Populates items, customer & employee */}
               <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/20 p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] flex items-center gap-1.5">
                     <Truck className="w-4 h-4" /> Select Customer Pre-Order (From Order Management)
                   </label>
                   <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
@@ -496,7 +496,7 @@ function OrdersTab({ vehicles, products, employees = [], eligibleOrders = [], on
                     );
                   })}
                 </div>
-                <button type="button" onClick={addLine} className="mt-1.5 text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline">
+                <button type="button" onClick={addLine} className="mt-1.5 text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline">
                   + {t('orders.add_item')}
                 </button>
               </div>
@@ -527,7 +527,7 @@ function OrdersTab({ vehicles, products, employees = [], eligibleOrders = [], on
               {formSuccess && <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 px-2.5 py-1.5 text-xs text-emerald-600 dark:text-emerald-400">{formSuccess}</div>}
 
               <button type="submit" disabled={validLines.length === 0 || submitting}
-                className="w-full rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] py-2 text-xs font-bold disabled:opacity-50">
+                className="w-full rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] py-2 text-xs font-bold disabled:opacity-50">
                 {submitting ? t('common.loading') : t('van_sales.create_order')}
               </button>
             </form>
@@ -543,7 +543,7 @@ function OrdersTab({ vehicles, products, employees = [], eligibleOrders = [], on
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('van_sales.search_orders')}
                 className="w-full pl-8 pr-2 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent text-xs" />
             </div>
-            <button onClick={load} className="p-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] text-[#5A6B82] hover:text-[#0A4174]"><RefreshCw className="w-3.5 h-3.5" /></button>
+            <button onClick={load} className="p-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] text-[#5A6B82] hover:text-[#0B4228]"><RefreshCw className="w-3.5 h-3.5" /></button>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs">
@@ -564,7 +564,7 @@ function OrdersTab({ vehicles, products, employees = [], eligibleOrders = [], on
                 {!loading && filtered.map((o) => (
                   <tr key={o.id} className="border-t border-[#DCE5EF] dark:border-[#22354B]">
                     <td className="px-2 py-2">
-                      <div className="font-mono font-bold text-[#0A4174] dark:text-[#4A8CD2]">{o.order_no}</div>
+                      <div className="font-mono font-bold text-[#0B4228] dark:text-[#D4AF37]">{o.order_no}</div>
                       {o.mapped_order_no && (
                         <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
                           Order: {o.mapped_order_no}
@@ -596,7 +596,7 @@ function OrdersTab({ vehicles, products, employees = [], eligibleOrders = [], on
                     <td className="px-2 py-2"><span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${STATUS_BADGE[o.status] || ''}`}>{o.status}</span></td>
                     <td className="px-2 py-2">
                       <div className="flex items-center justify-end gap-1">
-                        <button title={t('orders.view_details')} onClick={() => setViewing(o)} className="p-1 text-[#5A6B82] hover:text-[#0A4174]"><Eye className="w-3.5 h-3.5" /></button>
+                        <button title={t('orders.view_details')} onClick={() => setViewing(o)} className="p-1 text-[#5A6B82] hover:text-[#0B4228]"><Eye className="w-3.5 h-3.5" /></button>
                         <button
                           title="Van Stock Preview & Print"
                           onClick={async () => {
@@ -607,7 +607,7 @@ function OrdersTab({ vehicles, products, employees = [], eligibleOrders = [], on
                               printVanOrder(o, settings);
                             }
                           }}
-                          className="p-1 text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0]"
+                          className="p-1 text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158]"
                         >
                           <Printer className="w-3.5 h-3.5" />
                         </button>
@@ -757,14 +757,14 @@ function VanOrderEditModal({ editing, setEditing, vehicles, products, currency, 
               <button type="button" onClick={() => setEditing((p) => ({ ...p, lines: p.lines.filter((_, i) => i !== idx) }))} className="text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           ))}
-          <button type="button" onClick={() => setEditing((p) => ({ ...p, lines: [...p.lines, emptyLine()] }))} className="text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline">+ {t('orders.add_item')}</button>
+          <button type="button" onClick={() => setEditing((p) => ({ ...p, lines: [...p.lines, emptyLine()] }))} className="text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline">+ {t('orders.add_item')}</button>
         </div>
         <div className="rounded-lg bg-[#F4F7FB] dark:bg-[#1A2A3D] p-2.5 text-xs mb-3 flex justify-between font-bold">
           <span>{t('pos.grand_total')}</span><span>{formatCurrency(grandTotal, currency)}</span>
         </div>
         <div className="flex justify-end gap-2">
           <button onClick={onCancel} className="px-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] text-xs font-bold">{t('common.cancel')}</button>
-          <button onClick={onSave} disabled={valid.length === 0} className="px-3 py-1.5 rounded-lg bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] text-xs font-bold disabled:opacity-50">{t('common.save')}</button>
+          <button onClick={onSave} disabled={valid.length === 0} className="px-3 py-1.5 rounded-lg bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] text-xs font-bold disabled:opacity-50">{t('common.save')}</button>
         </div>
       </div>
     </div>
@@ -824,7 +824,7 @@ export function VanStockTab({ vehicles, currency, can }) {
         <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1.5 text-xs" />
         <span className="text-xs">{t('reports.to')}</span>
         <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1.5 text-xs" />
-        <button onClick={load} className="rounded-lg bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] px-3 py-1.5 text-xs font-bold">{t('reports.apply')}</button>
+        <button onClick={load} className="rounded-lg bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] px-3 py-1.5 text-xs font-bold">{t('reports.apply')}</button>
       </div>
       <div className="overflow-x-auto">
         <table className="min-w-full text-xs">
@@ -858,7 +858,7 @@ export function VanStockTab({ vehicles, currency, can }) {
                 <td className="px-2 py-2 text-right font-bold">{r.available_qty}</td>
                 <td className="px-2 py-2 text-right">
                   <div className="flex justify-end gap-1">
-                    <button title={t('van_sales.movement_history')} onClick={() => openHistory(r)} className="p-1 text-[#5A6B82] hover:text-[#0A4174]"><RefreshCw className="w-3.5 h-3.5" /></button>
+                    <button title={t('van_sales.movement_history')} onClick={() => openHistory(r)} className="p-1 text-[#5A6B82] hover:text-[#0B4228]"><RefreshCw className="w-3.5 h-3.5" /></button>
                     {can('van_sales.manage_orders') && (
                       <button title={t('van_sales.stock_adjustment')} onClick={() => setAdjustRow(r)} className="p-1 text-[#5A6B82] hover:text-amber-600"><Pencil className="w-3.5 h-3.5" /></button>
                     )}
@@ -907,7 +907,7 @@ export function VanStockTab({ vehicles, currency, can }) {
             <input value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} className="w-full mb-3 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1.5 text-sm" />
             <div className="flex justify-end gap-2">
               <button onClick={() => setAdjustRow(null)} className="px-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] text-xs font-bold">{t('common.cancel')}</button>
-              <button onClick={submitAdjust} className="px-3 py-1.5 rounded-lg bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] text-xs font-bold">{t('common.save')}</button>
+              <button onClick={submitAdjust} className="px-3 py-1.5 rounded-lg bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] text-xs font-bold">{t('common.save')}</button>
             </div>
           </div>
         </div>
@@ -1057,7 +1057,7 @@ function DayReturnTab({ vehicles, currency, settings, can }) {
       {canManage && (
         <div className="lg:col-span-6">
           <div className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] p-4">
-            <h3 className="mb-3 font-bold text-sm flex items-center gap-1.5 text-[#0A4174] dark:text-[#4A8CD2]"><Plus className="w-4 h-4" /> {t('van_sales.new_return')}</h3>
+            <h3 className="mb-3 font-bold text-sm flex items-center gap-1.5 text-[#0B4228] dark:text-[#D4AF37]"><Plus className="w-4 h-4" /> {t('van_sales.new_return')}</h3>
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -1074,7 +1074,7 @@ function DayReturnTab({ vehicles, currency, settings, can }) {
               </div>
               {/* Van Stock Trip Loading Reference */}
               <div>
-                <label className="block text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] mb-1">
+                <label className="block text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] mb-1">
                   Choose Van Stock Loading ID (Trip / Vehicle) *
                 </label>
                 <select
@@ -1174,7 +1174,7 @@ function DayReturnTab({ vehicles, currency, settings, can }) {
               {formError && <div className="rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/40 px-2.5 py-1.5 text-xs text-red-600 dark:text-red-400">{formError}</div>}
               {formSuccess && <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 px-2.5 py-1.5 text-xs text-emerald-600 dark:text-emerald-400">{formSuccess}</div>}
 
-              <button type="submit" disabled={!form.van_order_id || submitting} className="w-full rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] py-2 text-xs font-bold disabled:opacity-50">
+              <button type="submit" disabled={!form.van_order_id || submitting} className="w-full rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] py-2 text-xs font-bold disabled:opacity-50">
                 {submitting ? t('common.loading') : t('van_sales.create_return')}
               </button>
             </form>
@@ -1203,7 +1203,7 @@ function DayReturnTab({ vehicles, currency, settings, can }) {
                 {!loading && returns.map((r) => (
                   <tr key={r.id} className="border-t border-[#DCE5EF] dark:border-[#22354B]">
                     <td className="px-2 py-2">
-                      <div className="font-mono font-bold text-[#0A4174] dark:text-[#4A8CD2]">{r.return_no}</div>
+                      <div className="font-mono font-bold text-[#0B4228] dark:text-[#D4AF37]">{r.return_no}</div>
                       <div className="text-[10px] text-[#5A6B82] font-mono">Load: {r.order_no}</div>
                     </td>
                     <td className="px-2 py-2">{r.return_date}</td>
@@ -1219,8 +1219,8 @@ function DayReturnTab({ vehicles, currency, settings, can }) {
                     </td>
                     <td className="px-2 py-2">
                       <div className="flex justify-end gap-1">
-                        <button title={t('orders.view_details')} onClick={() => setViewing(r)} className="p-1 text-[#5A6B82] hover:text-[#0A4174]"><Eye className="w-3.5 h-3.5" /></button>
-                        <button title={t('orders.print_slip')} onClick={async () => { const { data } = await api.get(`/day-returns/${r.id}`); printDayReturn(data, settings); }} className="p-1 text-[#5A6B82] hover:text-[#0A4174]"><Printer className="w-3.5 h-3.5" /></button>
+                        <button title={t('orders.view_details')} onClick={() => setViewing(r)} className="p-1 text-[#5A6B82] hover:text-[#0B4228]"><Eye className="w-3.5 h-3.5" /></button>
+                        <button title={t('orders.print_slip')} onClick={async () => { const { data } = await api.get(`/day-returns/${r.id}`); printDayReturn(data, settings); }} className="p-1 text-[#5A6B82] hover:text-[#0B4228]"><Printer className="w-3.5 h-3.5" /></button>
                         {canManage && r.status === 'completed' && !r.day_closing_id && (
                           <button title={t('van_sales.cancel_return')} onClick={() => cancelReturn(r.id)} className="p-1 text-red-500 hover:text-red-700"><Ban className="w-3.5 h-3.5" /></button>
                         )}
@@ -1339,14 +1339,14 @@ function DayClosingTab({ vehicles, currency, settings, can }) {
     <div className="space-y-4">
       {canManage && (
         <div className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] p-4">
-          <h3 className="mb-3 font-bold text-sm text-[#0A4174] dark:text-[#4A8CD2]">{t('van_sales.day_closing')}</h3>
+          <h3 className="mb-3 font-bold text-sm text-[#0B4228] dark:text-[#D4AF37]">{t('van_sales.day_closing')}</h3>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <select value={vehicleId} onChange={(e) => { setVehicleId(e.target.value); setPreview(null); }} className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1.5 text-xs">
               <option value="">{t('van_sales.select_vehicle')}</option>
               {vehicles.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
             <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setPreview(null); }} className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1.5 text-xs" />
-            <button onClick={runPreview} disabled={!vehicleId} className="rounded-lg bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] px-3 py-1.5 text-xs font-bold disabled:opacity-50">{t('van_sales.preview')}</button>
+            <button onClick={runPreview} disabled={!vehicleId} className="rounded-lg bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] px-3 py-1.5 text-xs font-bold disabled:opacity-50">{t('van_sales.preview')}</button>
           </div>
 
           {error && <div className="mb-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/40 px-2.5 py-1.5 text-xs text-red-600 dark:text-red-400">{error}</div>}
@@ -1404,7 +1404,7 @@ function DayClosingTab({ vehicles, currency, settings, can }) {
                   <td className="px-2 py-2"><span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${STATUS_BADGE[c.status] || ''}`}>{c.status}</span></td>
                   <td className="px-2 py-2">
                     <div className="flex justify-end gap-1">
-                      <button title={t('orders.print_slip')} onClick={async () => { const { data } = await api.get(`/day-closings/${c.id}`); printDayClosing(data, settings); }} className="p-1 text-[#5A6B82] hover:text-[#0A4174]"><Printer className="w-3.5 h-3.5" /></button>
+                      <button title={t('orders.print_slip')} onClick={async () => { const { data } = await api.get(`/day-closings/${c.id}`); printDayClosing(data, settings); }} className="p-1 text-[#5A6B82] hover:text-[#0B4228]"><Printer className="w-3.5 h-3.5" /></button>
                       {canManage && c.status === 'closed' && (
                         <button title={t('van_sales.reopen')} onClick={() => reopen(c.id)} className="p-1 text-amber-600 hover:text-amber-800"><Unlock className="w-3.5 h-3.5" /></button>
                       )}

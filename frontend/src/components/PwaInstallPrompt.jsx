@@ -59,7 +59,7 @@ export default function PwaInstallPrompt() {
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#121E2C] text-[#F1F5F9] px-4 py-2.5 shadow-2xl flex items-center justify-between border-t border-[#22354B]">
       <div className="flex items-center gap-2 text-sm font-medium">
-        <Download className="w-4 h-4 text-[#4A8CD2] animate-bounce" />
+        <Download className="w-4 h-4 text-[#D4AF37] animate-bounce" />
         <span>Install Universal POS App on your device for fast offline access!</span>
       </div>
       <div className="flex items-center gap-3">
@@ -71,7 +71,7 @@ export default function PwaInstallPrompt() {
         </button>
         <button
           onClick={handleInstall}
-          className="bg-[#0A4174] hover:bg-[#062E52] text-white font-bold px-4 py-1.5 rounded-lg text-xs transition-colors shadow-sm flex items-center gap-1.5"
+          className="bg-[#0B4228] hover:bg-[#062818] text-white font-bold px-4 py-1.5 rounded-lg text-xs transition-colors shadow-sm flex items-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5" />
           Install App

@@ -518,9 +518,9 @@ export default function Products() {
   };
 
   const businessIcon = {
-    mobile: <Smartphone className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />,
-    furniture: <Sofa className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />,
-    food: <Utensils className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />,
+    mobile: <Smartphone className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />,
+    furniture: <Sofa className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />,
+    food: <Utensils className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />,
   }[businessType];
 
   return (
@@ -529,28 +529,28 @@ export default function Products() {
       <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-[#121E2C] rounded-2xl border border-[#DCE5EF] dark:border-[#22354B] shadow-sm overflow-x-auto scrollbar-thin">
         <Link
           to="/products"
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all bg-[#0A4174] text-white shadow-sm dark:bg-[#4A8CD2] dark:text-[#0B131E] flex-shrink-0"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all bg-[#0B4228] text-white shadow-sm dark:bg-[#D4AF37] dark:text-[#0B131E] flex-shrink-0"
         >
           <Package className="w-4 h-4" />
           <span>All Products</span>
         </Link>
         <Link
           to="/master-data?tab=categories"
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E2EDF8] hover:text-[#1C2736] dark:hover:bg-[#1A2A3D] dark:hover:text-[#F1F5F9] flex-shrink-0"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E6F2EB] hover:text-[#1C2736] dark:hover:bg-[#1A2A3D] dark:hover:text-[#F1F5F9] flex-shrink-0"
         >
           <Layers className="w-4 h-4" />
           <span>Categories</span>
         </Link>
         <Link
           to="/master-data?tab=subcategories"
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E2EDF8] hover:text-[#1C2736] dark:hover:bg-[#1A2A3D] dark:hover:text-[#F1F5F9] flex-shrink-0"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E6F2EB] hover:text-[#1C2736] dark:hover:bg-[#1A2A3D] dark:hover:text-[#F1F5F9] flex-shrink-0"
         >
           <Layers className="w-4 h-4" />
           <span>Subcategories</span>
         </Link>
         <Link
           to="/master-data?tab=brands"
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E2EDF8] hover:text-[#1C2736] dark:hover:bg-[#1A2A3D] dark:hover:text-[#F1F5F9] flex-shrink-0"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E6F2EB] hover:text-[#1C2736] dark:hover:bg-[#1A2A3D] dark:hover:text-[#F1F5F9] flex-shrink-0"
         >
           <Tags className="w-4 h-4" />
           <span>Brands</span>
@@ -564,7 +564,7 @@ export default function Products() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-bold text-[#5A6B82] px-1">
             <div className="flex items-center gap-2 uppercase tracking-wider flex-shrink-0">
               <span>Product Inventory ({products.length})</span>
-              <span className="text-[#0A4174] dark:text-[#4A8CD2] capitalize text-[11px]">({businessType})</span>
+              <span className="text-[#0B4228] dark:text-[#D4AF37] capitalize text-[11px]">({businessType})</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -574,13 +574,13 @@ export default function Products() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, barcode, SKU..."
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-normal shadow-2xs"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-normal shadow-2xs"
                 />
               </div>
               {isEditing && (
                 <button
                   onClick={resetForm}
-                  className="px-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] flex items-center gap-1 bg-white dark:bg-[#121E2C] shadow-2xs flex-shrink-0"
+                  className="px-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] flex items-center gap-1 bg-white dark:bg-[#121E2C] shadow-2xs flex-shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" /> New Product
                 </button>
@@ -608,7 +608,7 @@ export default function Products() {
                       onClick={() => startEdit(p)}
                       className={`cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-[#E2EDF8] dark:bg-[#1A2A3D] border-l-4 border-[#0A4174] dark:border-[#4A8CD2]'
+                          ? 'bg-[#E6F2EB] dark:bg-[#1A2A3D] border-l-4 border-[#0B4228] dark:border-[#D4AF37]'
                           : 'hover:bg-[#F4F7FB]/50 dark:hover:bg-[#1A2A3D]/40'
                       }`}
                     >
@@ -618,11 +618,11 @@ export default function Products() {
                           {p.category_name && <span>{p.category_name}</span>}
                           {p.barcode && <span className="font-mono">#{p.barcode}</span>}
                           {p.variants?.length > 0 && (
-                            <span className="text-[#0A4174] dark:text-[#4A8CD2] font-bold">({p.variants.length} var)</span>
+                            <span className="text-[#0B4228] dark:text-[#D4AF37] font-bold">({p.variants.length} var)</span>
                           )}
                         </div>
                       </td>
-                      <td className="px-3.5 py-2.5 text-right font-bold text-[#0A4174] dark:text-[#4A8CD2]">
+                      <td className="px-3.5 py-2.5 text-right font-bold text-[#0B4228] dark:text-[#D4AF37]">
                         {formatCurrency(p.selling_price || 0, currency)}
                       </td>
                       <td className="px-3.5 py-2.5 text-right font-medium">
@@ -642,7 +642,7 @@ export default function Products() {
                           <button
                             onClick={() => startEdit(p)}
                             title="Edit"
-                            className="p-1 text-[#0A4174] dark:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded transition-colors"
+                            className="p-1 text-[#0B4228] dark:text-[#D4AF37] hover:bg-[#E6F2EB] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded transition-colors"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -676,7 +676,7 @@ export default function Products() {
           <div className="flex items-center justify-between pb-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
             <div>
               <h2 className="font-bold text-base flex items-center gap-2 text-[#1C2736] dark:text-[#F1F5F9]">
-                <Plus className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <Plus className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 {isEditing ? `Edit Product: ${form.name}` : `Create New ${businessType.toUpperCase()} Product`}
               </h2>
               <p className="text-xs text-[#5A6B82]">Fill common information, pricing, variants & business specifications</p>
@@ -722,8 +722,8 @@ export default function Products() {
                 onClick={() => setActiveFormSection(sec.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   activeFormSection === sec.id
-                    ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-sm'
-                    : 'bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#1C2736] dark:hover:text-white'
+                    ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-sm'
+                    : 'bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#1C2736] dark:hover:text-white'
                 }`}
               >
                 {sec.label}
@@ -765,7 +765,7 @@ export default function Products() {
                         ? 'e.g. Solid Teak Wood Dining Table, Ergonomic Office Chair'
                         : 'e.g. Special Chicken Biryani, Butter Naan'
                     }
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-medium"
                   />
                 </div>
 
@@ -777,7 +777,7 @@ export default function Products() {
                       <button
                         type="button"
                         onClick={() => setQuickCatModal(true)}
-                        className="text-[#0A4174] dark:text-[#4A8CD2] hover:underline font-bold flex items-center gap-0.5 text-[10px]"
+                        className="text-[#0B4228] dark:text-[#D4AF37] hover:underline font-bold flex items-center gap-0.5 text-[10px]"
                       >
                         <Plus className="w-3 h-3" /> + Category
                       </button>
@@ -790,7 +790,7 @@ export default function Products() {
                         setSelectedSubCatId('');
                         setForm((prev) => ({ ...prev, category_id: newMainId }));
                       }}
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     >
                       <option value="">-- Select Category --</option>
                       {categories
@@ -813,7 +813,7 @@ export default function Products() {
                           setQuickSubCatForm((prev) => ({ ...prev, parent_id: selectedMainCatId || '' }));
                           setQuickSubCatModal(true);
                         }}
-                        className="text-[#0A4174] dark:text-[#4A8CD2] hover:underline font-bold flex items-center gap-0.5 text-[10px]"
+                        className="text-[#0B4228] dark:text-[#D4AF37] hover:underline font-bold flex items-center gap-0.5 text-[10px]"
                       >
                         <Plus className="w-3 h-3" /> + Subcategory
                       </button>
@@ -826,7 +826,7 @@ export default function Products() {
                         setSelectedSubCatId(subId);
                         setForm((prev) => ({ ...prev, category_id: subId || selectedMainCatId }));
                       }}
-                      className={`w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none ${
+                      className={`w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none ${
                         !selectedMainCatId ? 'opacity-50 cursor-not-allowed' : ''
                       }`}
                     >
@@ -853,7 +853,7 @@ export default function Products() {
                     <select
                       value={form.brand_id}
                       onChange={(e) => setForm({ ...form, brand_id: e.target.value })}
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     >
                       <option value="">-- Select Brand --</option>
                       {brands
@@ -874,7 +874,7 @@ export default function Products() {
                       value={form.sku}
                       onChange={(e) => setForm({ ...form, sku: e.target.value })}
                       placeholder="e.g. MOB-0012"
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
 
@@ -884,7 +884,7 @@ export default function Products() {
                       <button
                         type="button"
                         onClick={generateBarcode}
-                        className="text-[10px] text-[#0A4174] dark:text-[#4A8CD2] hover:underline flex items-center gap-0.5"
+                        className="text-[10px] text-[#0B4228] dark:text-[#D4AF37] hover:underline flex items-center gap-0.5"
                       >
                         <Barcode className="w-3 h-3" /> Auto Gen
                       </button>
@@ -893,7 +893,7 @@ export default function Products() {
                       value={form.barcode}
                       onChange={(e) => setForm({ ...form, barcode: e.target.value })}
                       placeholder="Type or auto-generate"
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-mono"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-mono"
                     />
                   </div>
 
@@ -903,7 +903,7 @@ export default function Products() {
                       value={form.hsn_code}
                       onChange={(e) => setForm({ ...form, hsn_code: e.target.value })}
                       placeholder="e.g. 85171200"
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -918,7 +918,7 @@ export default function Products() {
                       type="date"
                       value={form.mfg_date || ''}
                       onChange={(e) => setForm({ ...form, mfg_date: e.target.value })}
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -929,7 +929,7 @@ export default function Products() {
                       type="date"
                       value={form.exp_date || ''}
                       onChange={(e) => setForm({ ...form, exp_date: e.target.value })}
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -943,7 +943,7 @@ export default function Products() {
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                     placeholder="Enter detailed description, key specifications, or highlights..."
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                   />
                 </div>
 
@@ -951,7 +951,7 @@ export default function Products() {
                 <div className="p-3.5 rounded-xl bg-[#F4F7FB]/60 dark:bg-[#1A2A3D]/40 border border-[#DCE5EF]/80 dark:border-[#22354B] space-y-2.5">
                   <div className="flex items-center justify-between">
                     <label className="font-semibold text-[#1C2736] dark:text-[#94A3B8] flex items-center gap-1.5 text-xs">
-                      <ImageIcon className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                      <ImageIcon className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                       Product Image (Upload / URL)
                     </label>
                     <span className="text-[10px] text-[#5A6B82]">(Saved with product payload)</span>
@@ -959,7 +959,7 @@ export default function Products() {
 
                   <div className="flex flex-col sm:flex-row items-center gap-3">
                     {/* File upload input */}
-                    <label className="w-full sm:w-auto flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-[#0A4174] dark:border-[#4A8CD2] bg-white dark:bg-[#121E2C] text-[#0A4174] dark:text-[#4A8CD2] hover:bg-blue-50/50 dark:hover:bg-blue-950/20 cursor-pointer font-semibold transition-colors flex-shrink-0 text-xs">
+                    <label className="w-full sm:w-auto flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-[#0B4228] dark:border-[#D4AF37] bg-white dark:bg-[#121E2C] text-[#0B4228] dark:text-[#D4AF37] hover:bg-blue-50/50 dark:hover:bg-blue-950/20 cursor-pointer font-semibold transition-colors flex-shrink-0 text-xs">
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload Image File</span>
                       <input
@@ -1029,7 +1029,7 @@ export default function Products() {
                           }));
                         }}
                         placeholder="Paste image URL (https://...)"
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1096,7 +1096,7 @@ export default function Products() {
                           setForm({ ...form, mrp: newMrp, discount_percent: disc });
                         }}
                         placeholder="0.00"
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 font-bold focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 font-bold focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       />
                     </div>
 
@@ -1121,7 +1121,7 @@ export default function Products() {
                           setForm({ ...form, retail_price: newSp, selling_price: newSp, discount_percent: disc });
                         }}
                         placeholder="0.00"
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 font-bold text-[#0A4174] dark:text-[#4A8CD2] focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 font-bold text-[#0B4228] dark:text-[#D4AF37] focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       />
                     </div>
 
@@ -1168,7 +1168,7 @@ export default function Products() {
                         value={form.purchase_price}
                         onChange={(e) => setForm({ ...form, purchase_price: e.target.value })}
                         placeholder="0.00"
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1184,7 +1184,7 @@ export default function Products() {
                         value={form.wholesale_price}
                         onChange={(e) => setForm({ ...form, wholesale_price: e.target.value })}
                         placeholder="0.00"
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       />
                     </div>
 
@@ -1198,7 +1198,7 @@ export default function Products() {
                         value={form.customer_price}
                         onChange={(e) => setForm({ ...form, customer_price: e.target.value })}
                         placeholder="0.00"
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1215,7 +1215,7 @@ export default function Products() {
                       <select
                         value={form.tax_rate_id}
                         onChange={(e) => setForm({ ...form, tax_rate_id: e.target.value })}
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       >
                         <option value="">-- None (0%) --</option>
                         {taxRates.map((tRate) => (
@@ -1231,7 +1231,7 @@ export default function Products() {
                       <select
                         value={form.tax_inclusive ? '1' : '0'}
                         onChange={(e) => setForm({ ...form, tax_inclusive: e.target.value === '1' })}
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                       >
                         <option value="0">Tax Exclusive (Added on top)</option>
                         <option value="1">Tax Inclusive (Included in price)</option>
@@ -1251,7 +1251,7 @@ export default function Products() {
                     <select
                       value={form.unit_id}
                       onChange={(e) => setForm({ ...form, unit_id: e.target.value })}
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     >
                       <option value="">-- Select Unit (Pcs, Set, Pair, Kg...) --</option>
                       {units.map((u) => (
@@ -1272,7 +1272,7 @@ export default function Products() {
                       value={form.opening_stock}
                       onChange={(e) => setForm({ ...form, opening_stock: e.target.value, stock_qty: e.target.value })}
                       placeholder="0"
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 font-bold focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 font-bold focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1288,7 +1288,7 @@ export default function Products() {
                       value={form.low_stock_threshold}
                       onChange={(e) => setForm({ ...form, low_stock_threshold: e.target.value })}
                       placeholder="e.g. 5"
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
 
@@ -1302,7 +1302,7 @@ export default function Products() {
                       value={form.min_stock}
                       onChange={(e) => setForm({ ...form, min_stock: e.target.value })}
                       placeholder="e.g. 2"
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
 
@@ -1316,17 +1316,17 @@ export default function Products() {
                       value={form.max_stock}
                       onChange={(e) => setForm({ ...form, max_stock: e.target.value })}
                       placeholder="e.g. 100"
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Mobile Shop: Unique IMEI / Serial Number Tracking */}
                 {businessType === 'mobile' && (
-                  <div className="p-4 rounded-xl bg-[#E2EDF8]/50 dark:bg-[#1A2A3D]/50 dark:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B] dark:border-[#22354B] space-y-3">
+                  <div className="p-4 rounded-xl bg-[#E6F2EB]/50 dark:bg-[#1A2A3D]/50 dark:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B] dark:border-[#22354B] space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="font-bold text-xs text-[#0A4174] dark:text-[#9BBFE0] flex items-center gap-1.5">
+                        <div className="font-bold text-xs text-[#0B4228] dark:text-[#9BBFE0] flex items-center gap-1.5">
                           <Smartphone className="w-4 h-4" />
                           Individual Device IMEI & Serial Tracking
                         </div>
@@ -1341,7 +1341,7 @@ export default function Products() {
                           onChange={(e) => setForm({ ...form, track_serial: e.target.checked })}
                           className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-[#E2EDF8] peer-focus:outline-none rounded-full peer dark:bg-[#22354B] peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#DCE5EF] dark:border-[#22354B] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0A4174] dark:bg-[#4A8CD2]"></div>
+                        <div className="w-11 h-6 bg-[#E6F2EB] peer-focus:outline-none rounded-full peer dark:bg-[#22354B] peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#DCE5EF] dark:border-[#22354B] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0B4228] dark:bg-[#D4AF37]"></div>
                       </label>
                     </div>
 
@@ -1354,7 +1354,7 @@ export default function Products() {
                           <button
                             type="button"
                             onClick={addSerialRow}
-                            className="text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline flex items-center gap-1"
+                            className="text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline flex items-center gap-1"
                           >
                             <Plus className="w-3.5 h-3.5" /> + Add Device IMEI
                           </button>
@@ -1438,7 +1438,7 @@ export default function Products() {
                   <button
                     type="button"
                     onClick={addVariantRow}
-                    className="px-3 py-1.5 rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold flex items-center gap-1 shadow-sm"
+                    className="px-3 py-1.5 rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold flex items-center gap-1 shadow-sm"
                   >
                     <Plus className="w-3.5 h-3.5" /> + Add Variant
                   </button>
@@ -1460,7 +1460,7 @@ export default function Products() {
                     return (
                       <div key={i} className="p-3.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] space-y-2.5 shadow-2xs">
                         <div className="flex items-center justify-between border-b border-[#DCE5EF]/60 dark:border-[#22354B]/60 pb-1.5">
-                          <span className="font-bold text-xs text-[#0A4174] dark:text-[#4A8CD2]">Variant #{i + 1}</span>
+                          <span className="font-bold text-xs text-[#0B4228] dark:text-[#D4AF37]">Variant #{i + 1}</span>
                           <button
                             type="button"
                             onClick={() => removeVariantRow(i)}
@@ -1557,7 +1557,7 @@ export default function Products() {
                               value={v.selling_price}
                               onChange={(e) => updateVariantRow(i, { selling_price: e.target.value })}
                               placeholder="Override Price"
-                              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2.5 py-1 text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2]"
+                              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2.5 py-1 text-xs font-bold text-[#0B4228] dark:text-[#D4AF37]"
                             />
                           </div>
                           <div>
@@ -1587,9 +1587,9 @@ export default function Products() {
             {/* SECTION 6: HOTEL / RESTAURANT ADD-ONS MANAGEMENT */}
             {businessType === 'food' && activeFormSection === 'addons' && (
               <div className="space-y-4 animate-in fade-in duration-150">
-                <div className="p-3.5 rounded-xl bg-[#E2EDF8]/50 dark:bg-[#1A2A3D]/50 dark:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B] dark:border-[#22354B] flex items-center justify-between">
+                <div className="p-3.5 rounded-xl bg-[#E6F2EB]/50 dark:bg-[#1A2A3D]/50 dark:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B] dark:border-[#22354B] flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-xs text-[#0A4174] dark:text-[#9BBFE0] block">
+                    <span className="font-bold text-xs text-[#0B4228] dark:text-[#9BBFE0] block">
                       Food Add-ons & Extra Toppings
                     </span>
                     <span className="text-[11px] text-[#5A6B82]">
@@ -1627,7 +1627,7 @@ export default function Products() {
                     <button
                       type="button"
                       onClick={handleCreateAddon}
-                      className="rounded-lg bg-[#0A4174] dark:bg-[#4A8CD2] hover:bg-[#062E52] dark:hover:bg-[#6BA3E0] font-bold text-white dark:text-[#0B131E] py-1.5 text-xs shadow-sm"
+                      className="rounded-lg bg-[#0B4228] dark:bg-[#D4AF37] hover:bg-[#062818] dark:hover:bg-[#E5C158] font-bold text-white dark:text-[#0B131E] py-1.5 text-xs shadow-sm"
                     >
                       + Save Add-on
                     </button>
@@ -1674,7 +1674,7 @@ export default function Products() {
                         type="checkbox"
                         checked={form.pos_enabled}
                         onChange={(e) => setForm({ ...form, pos_enabled: e.target.checked })}
-                        className="w-4 h-4 accent-[#0A4174] rounded"
+                        className="w-4 h-4 accent-[#0B4228] rounded"
                       />
                     </label>
 
@@ -1687,7 +1687,7 @@ export default function Products() {
                         type="checkbox"
                         checked={form.online_enabled}
                         onChange={(e) => setForm({ ...form, online_enabled: e.target.checked })}
-                        className="w-4 h-4 accent-[#0A4174] rounded"
+                        className="w-4 h-4 accent-[#0B4228] rounded"
                       />
                     </label>
 
@@ -1700,7 +1700,7 @@ export default function Products() {
                         type="checkbox"
                         checked={form.is_returnable}
                         onChange={(e) => setForm({ ...form, is_returnable: e.target.checked })}
-                        className="w-4 h-4 accent-[#0A4174] rounded"
+                        className="w-4 h-4 accent-[#0B4228] rounded"
                       />
                     </label>
 
@@ -1742,7 +1742,7 @@ export default function Products() {
                         <button
                           type="button"
                           onClick={() => setActiveFormSection(sections[idx - 1])}
-                          className="px-3 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+                          className="px-3 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
                         >
                           ← Previous
                         </button>
@@ -1751,7 +1751,7 @@ export default function Products() {
                         <button
                           type="button"
                           onClick={() => setActiveFormSection(sections[idx + 1])}
-                          className="px-3 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+                          className="px-3 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
                         >
                           Next →
                         </button>
@@ -1764,14 +1764,14 @@ export default function Products() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-black text-xs shadow-md transition-colors"
+                  className="px-6 py-2.5 rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-black text-xs shadow-md transition-colors"
                 >
                   {isEditing ? 'Save Product Changes' : 'Create Product Now'}
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-4 py-2.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+                  className="px-4 py-2.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
                 >
                   Reset
                 </button>
@@ -1787,7 +1787,7 @@ export default function Products() {
           <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#121E2C] p-5 shadow-2xl border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
               <h3 className="font-bold text-sm text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <Layers className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 Create New Category
               </h3>
               <button onClick={() => setQuickCatModal(false)} className="text-[#5A6B82] hover:text-[#1C2736]">
@@ -1802,7 +1802,7 @@ export default function Products() {
                   value={quickCatForm.name}
                   onChange={(e) => setQuickCatForm({ ...quickCatForm, name: e.target.value })}
                   placeholder="e.g. Smart TV, Living Room, Desserts"
-                  className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                 />
               </div>
               <div className="pt-2 flex gap-2">
@@ -1815,7 +1815,7 @@ export default function Products() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-xl bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] font-bold"
+                  className="flex-1 py-2 rounded-xl bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] font-bold"
                 >
                   Save Category
                 </button>
@@ -1831,7 +1831,7 @@ export default function Products() {
           <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#121E2C] p-5 shadow-2xl border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
               <h3 className="font-bold text-sm text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <Layers className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 Create New Subcategory
               </h3>
               <button onClick={() => setQuickSubCatModal(false)} className="text-[#5A6B82] hover:text-[#1C2736]">
@@ -1845,7 +1845,7 @@ export default function Products() {
                   required
                   value={quickSubCatForm.parent_id}
                   onChange={(e) => setQuickSubCatForm({ ...quickSubCatForm, parent_id: e.target.value })}
-                  className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                 >
                   <option value="">-- Select Parent Category --</option>
                   {categories.filter((c) => !c.parent_id).map((c) => (
@@ -1862,7 +1862,7 @@ export default function Products() {
                   value={quickSubCatForm.name}
                   onChange={(e) => setQuickSubCatForm({ ...quickSubCatForm, name: e.target.value })}
                   placeholder="e.g. OLED TV, Dining Chairs, Starters"
-                  className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3 py-2 text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                 />
               </div>
               <div className="pt-2 flex gap-2">
@@ -1875,7 +1875,7 @@ export default function Products() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-xl bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] font-bold"
+                  className="flex-1 py-2 rounded-xl bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] font-bold"
                 >
                   Save Subcategory
                 </button>
@@ -1900,7 +1900,7 @@ export default function Products() {
                     <h3 className="font-extrabold text-base text-[#1C2736] dark:text-[#F1F5F9]">
                       {detailProduct.name}
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#0A4174] dark:text-[#4A8CD2]">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#0B4228] dark:text-[#D4AF37]">
                       {detailProduct.category_name || 'General'}
                     </span>
                   </div>
@@ -1924,7 +1924,7 @@ export default function Products() {
                 <span className="text-[10px] uppercase font-bold text-blue-700 dark:text-blue-400 block tracking-wider">
                   Purchase Price
                 </span>
-                <span className="text-base font-black text-[#0A4174] dark:text-[#4A8CD2] mt-0.5 block">
+                <span className="text-base font-black text-[#0B4228] dark:text-[#D4AF37] mt-0.5 block">
                   {formatCurrency(detailProduct.purchase_price || 0, currency)}
                 </span>
                 <span className="text-[10px] text-[#5A6B82]">Cost per unit</span>
@@ -1968,7 +1968,7 @@ export default function Products() {
             {/* Manufacturing & Expiry Dates */}
             <div className="p-4 rounded-2xl bg-[#F4F7FB] dark:bg-[#1A2A3D]/50 border border-[#DCE5EF] dark:border-[#22354B] space-y-2">
               <div className="text-xs font-bold text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <Calendar className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 Product Dates & Lifespan
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -1991,7 +1991,7 @@ export default function Products() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-bold text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                  <Layers className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                   Stock Purchase Batches & Inward History
                 </div>
                 <span className="text-[11px] font-semibold text-[#5A6B82] dark:text-[#94A3B8]">
@@ -2037,7 +2037,7 @@ export default function Products() {
                       return (
                         <div
                           key={batch.id}
-                          className="p-3.5 rounded-2xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] hover:border-[#0A4174]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs"
+                          className="p-3.5 rounded-2xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] hover:border-[#0B4228]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs"
                         >
                           <div className="space-y-1.5">
                             <div className="flex items-center gap-2">
@@ -2087,14 +2087,14 @@ export default function Products() {
                   startEdit(detailProduct);
                   setDetailProduct(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] font-bold text-xs flex items-center gap-1.5 shadow-sm"
+                className="px-4 py-2 rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] font-bold text-xs flex items-center gap-1.5 shadow-sm"
               >
                 <Edit2 className="w-3.5 h-3.5" /> Edit This Product
               </button>
               <button
                 type="button"
                 onClick={() => setDetailProduct(null)}
-                className="px-4 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+                className="px-4 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] text-xs font-semibold hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
               >
                 Close
               </button>

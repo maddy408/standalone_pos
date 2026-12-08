@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
+import { fetchWithCache, submitOffline } from '../utils/offlineData';
+import { newUuid, putCachedItem, applyLocalSupplierBalanceDelta, applyLocalStockDelta, getPendingOutboxItemsByType } from '../db/db';
 import {
   ShoppingBag,
   Plus,
@@ -44,36 +46,59 @@ export default function Purchases() {
 
   const currency = settings?.currency_symbol || '₹';
 
+  const [offline, setOffline] = useState(false);
+
+  // Outbox 'purchase' payloads are {uuid, supplier_id, items, paid_amount} —
+  // nothing like the /purchases list columns — so a pending row is kept in
+  // this raw shape and formatted for display in `displayPurchases` below,
+  // where it can look up the supplier name against the live `suppliers`
+  // state instead of whatever was loaded at the time `load()` last ran.
+  const pendingPurchaseRow = (item) => ({
+    id: item.client_id,
+    _pendingSync: true,
+    supplier_id: item.payload?.supplier_id,
+    items: item.payload?.items || [],
+    paid_amount: Number(item.payload?.paid_amount || 0),
+    created_at: item.created_at,
+  });
+
   const load = () => {
-    api.get('/purchases')
-      .then(({ data }) => {
-        let list = Array.isArray(data) ? data : [];
-        try {
-          const cachedPayments = JSON.parse(localStorage.getItem('cached_purchases_payments') || '{}');
-          list = list.map((p) => {
-            if (cachedPayments[p.id]) {
-              return {
-                ...p,
-                paid_amount: cachedPayments[p.id].paid_amount,
-                balance_amount: cachedPayments[p.id].balance_amount,
-              };
-            }
-            return p;
-          });
-        } catch {}
-        setPurchases(list);
+    fetchWithCache('/purchases', 'purchases')
+      .then(async ({ data, offline }) => {
+        const pending = await getPendingOutboxItemsByType('purchase');
+        setPurchases([...pending.map(pendingPurchaseRow), ...data]);
+        setOffline(offline);
       })
       .catch(() => setPurchases([]));
   };
 
+  const displayPurchases = useMemo(() => {
+    return purchases.map((p) => {
+      if (!p._pendingSync) return p;
+      const supplier = suppliers.find((s) => Number(s.id) === Number(p.supplier_id));
+      const grandTotal = p.items.reduce((sum, it) => {
+        const lineTotal = Number(it.qty || 0) * Number(it.unit_price || 0) - Number(it.discount_amount || 0) + Number(it.tax_amount || 0);
+        return sum + lineTotal;
+      }, 0);
+      return {
+        ...p,
+        purchase_no: 'Pending Sync',
+        supplier_name: supplier?.name || 'Unknown Supplier',
+        grand_total: grandTotal.toFixed(2),
+        paid_amount: p.paid_amount.toFixed(2),
+        balance_amount: Math.max(0, grandTotal - p.paid_amount).toFixed(2),
+      };
+    });
+  }, [purchases, suppliers]);
+
   const loadProducts = () => {
     const params = settings?.business_type ? { business_type: settings.business_type } : {};
-    api.get('/products', { params }).then(async ({ data }) => {
-      let list = Array.isArray(data) ? data : [];
-      if (list.length === 0 && settings?.business_type) {
+    fetchWithCache('/products', 'products', params).then(async ({ data, offline }) => {
+      let list = data;
+      if (!offline && list.length === 0 && settings?.business_type) {
         try {
-          const allRes = await api.get('/products');
-          if (Array.isArray(allRes.data) && allRes.data.length > 0) list = allRes.data;
+          const allRes = await fetchWithCache('/products', 'products');
+          if (allRes.data.length > 0) list = allRes.data;
         } catch {}
       }
       setProducts(list);
@@ -85,7 +110,7 @@ export default function Purchases() {
   }, []);
 
   useEffect(() => {
-    api.get('/suppliers').then(({ data }) => setSuppliers(data));
+    fetchWithCache('/suppliers', 'suppliers').then(({ data }) => setSuppliers(data)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -129,14 +154,14 @@ export default function Purchases() {
 
   // Auto set paidAmount to grandTotal if empty or matching previous total
   const filteredPurchases = useMemo(() => {
-    if (!search.trim()) return purchases;
+    if (!search.trim()) return displayPurchases;
     const term = search.toLowerCase().trim();
-    return purchases.filter((p) => {
+    return displayPurchases.filter((p) => {
       const vNo = (p.purchase_no || '').toLowerCase();
       const sName = (p.supplier_name || '').toLowerCase();
       return vNo.includes(term) || sName.includes(term);
     });
-  }, [purchases, search]);
+  }, [displayPurchases, search]);
 
   const handleAutoFillPaid = () => {
     setPaidAmount(String(grandTotal.toFixed(2)));
@@ -212,78 +237,39 @@ export default function Purchases() {
       setPayingError(`Amount cannot exceed current due balance of ${formatCurrency(maxDue, currency)}`);
       return;
     }
+    if (!payingPurchase.supplier_id) {
+      setPayingError('This purchase has no linked supplier to pay');
+      return;
+    }
     setPayingLoading(true);
     try {
       const currentPaid = Number(payingPurchase.paid_amount || 0);
       const newPaid = currentPaid + amt;
       const newBalance = Math.max(0, Number(payingPurchase.grand_total || 0) - newPaid);
 
-      let success = false;
-
-      // 1. Primary: Update supplier balance via PUT /suppliers/{id} (guaranteed supported on remote backend)
-      if (payingPurchase.supplier_id) {
-        try {
-          const suppRes = await api.get(`/suppliers/${payingPurchase.supplier_id}`);
-          const currentSuppBal = Number(suppRes.data?.balance || 0);
-          const newSuppBal = currentSuppBal - amt;
-          await api.put(`/suppliers/${payingPurchase.supplier_id}`, {
-            balance: newSuppBal,
-          });
-          success = true;
-        } catch (suppErr) {
-          // continue to next option
-        }
-      }
-
-      // 2. Try recording via supplier payments route if supported
-      if (payingPurchase.supplier_id) {
-        try {
-          await api.post(`/suppliers/${payingPurchase.supplier_id}/payments`, {
-            purchase_id: payingPurchase.id,
-            amount: amt,
-            payment_method: payForm.payment_method,
-            notes: payForm.notes,
-          });
-          success = true;
-        } catch (err2) {
-          // ignore if route not yet deployed
-        }
-      }
-
-      // 3. Try purchase pay endpoint if supported
-      try {
-        await api.post(`/purchases/${payingPurchase.id}/pay`, {
-          amount: amt,
-          payment_method: payForm.payment_method,
-          notes: payForm.notes,
-        });
-        success = true;
-      } catch (err1) {
-        // ignore
-      }
-
-      // Always update local purchase state and cache so UI immediately reflects partial/full payment
-      setPurchases((prev) =>
-        prev.map((item) =>
-          item.id === payingPurchase.id
-            ? { ...item, paid_amount: String(newPaid.toFixed(2)), balance_amount: String(newBalance.toFixed(2)) }
-            : item
-        )
+      const uuid = newUuid();
+      const payload = {
+        supplier_id: payingPurchase.supplier_id,
+        purchase_id: payingPurchase.id,
+        amount: amt,
+        payment_method: payForm.payment_method,
+        notes: payForm.notes,
+        uuid,
+      };
+      await submitOffline('supplier_payment', payload, () =>
+        api.post(`/suppliers/${payingPurchase.supplier_id}/payments`, payload)
       );
 
-      // Save locally to persist across refresh
-      try {
-        const localCached = JSON.parse(localStorage.getItem('cached_purchases_payments') || '{}');
-        localCached[payingPurchase.id] = {
-          paid_amount: String(newPaid.toFixed(2)),
-          balance_amount: String(newBalance.toFixed(2)),
-        };
-        localStorage.setItem('cached_purchases_payments', JSON.stringify(localCached));
-      } catch {}
+      // Reflect the payment immediately so the UI never waits on a round-trip —
+      // both the cached purchase record and the supplier's balance update now.
+      const updatedPurchase = { ...payingPurchase, paid_amount: String(newPaid.toFixed(2)), balance_amount: String(newBalance.toFixed(2)) };
+      setPurchases((prev) => prev.map((item) => (item.id === payingPurchase.id ? updatedPurchase : item)));
+      await putCachedItem('purchases', updatedPurchase);
+      await applyLocalSupplierBalanceDelta(payingPurchase.supplier_id, -amt);
 
       setPayingPurchase(null);
       load();
-      api.get('/suppliers').then(({ data }) => setSuppliers(data)).catch(() => {});
+      fetchWithCache('/suppliers', 'suppliers').then(({ data }) => setSuppliers(data)).catch(() => {});
     } catch (err) {
       setPayingError(err.response?.data?.error || err.message || 'Failed to record payment');
     } finally {
@@ -333,11 +319,19 @@ export default function Purchases() {
           paid_amount: paidAmount === '' ? grandTotal : Number(paidAmount),
         });
       } else {
-        await api.post('/purchases', {
+        const uuid = newUuid();
+        const payload = {
+          uuid,
           supplier_id: Number(supplierId),
           items: payloadItems,
           paid_amount: paidAmount === '' ? grandTotal : Number(paidAmount),
-        });
+        };
+        const { offline: wentOffline } = await submitOffline('purchase', payload, () => api.post('/purchases', payload));
+        if (wentOffline) {
+          for (const it of payloadItems) {
+            await applyLocalStockDelta(it.product_id, it.qty);
+          }
+        }
       }
       setEditingPurchase(null);
       setSupplierId('');
@@ -345,7 +339,7 @@ export default function Purchases() {
       setPaidAmount('');
       load();
       loadProducts();
-      api.get('/suppliers').then(({ data }) => setSuppliers(data));
+      fetchWithCache('/suppliers', 'suppliers').then(({ data }) => setSuppliers(data)).catch(() => {});
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to save purchase');
     }
@@ -444,14 +438,14 @@ export default function Purchases() {
       <div className="lg:col-span-3 flex items-center gap-2 pb-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
         <Link
           to="/purchases"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-xs"
         >
           <ShoppingBag className="w-3.5 h-3.5" />
           <span>Purchases</span>
         </Link>
         <Link
           to="/suppliers"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
         >
           <Truck className="w-3.5 h-3.5" />
           <span>Suppliers</span>
@@ -462,7 +456,7 @@ export default function Purchases() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />
+              <ShoppingBag className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />
               {t('purchases.title')}
             </h1>
             <p className="text-xs text-[#5A6B82]">Record stock procurement, invoice vouchers & returns</p>
@@ -473,7 +467,7 @@ export default function Purchases() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by voucher # or supplier..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             />
           </div>
         </div>
@@ -495,7 +489,15 @@ export default function Purchases() {
                 const bal = Number(p.balance_amount || 0);
                 return (
                   <tr key={p.id} className="hover:bg-[#F4F7FB]/50 dark:hover:bg-[#1A2A3D]/40 transition-colors">
-                    <td className="px-3.5 py-2.5 font-mono font-medium">{p.purchase_no}</td>
+                    <td className="px-3.5 py-2.5 font-mono font-medium">
+                      {p._pendingSync ? (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200" title="Saved locally, will sync when online">
+                          Pending Sync
+                        </span>
+                      ) : (
+                        p.purchase_no
+                      )}
+                    </td>
                     <td className="px-3.5 py-2.5">{p.supplier_name}</td>
                     <td className="px-3.5 py-2.5 text-right font-bold text-[#1C2736] dark:text-[#F1F5F9]">
                       {formatCurrency(p.grand_total, currency)}
@@ -507,14 +509,16 @@ export default function Purchases() {
                       {bal > 0 ? (
                         <div className="inline-flex items-center gap-1.5">
                           <span className="font-bold text-rose-600">{formatCurrency(bal, currency)}</span>
-                          <button
-                            onClick={() => openPayModal(p)}
-                            title="Pay Due / Installment"
-                            className="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shadow-xs flex items-center gap-0.5"
-                          >
-                            <CreditCard className="w-2.5 h-2.5" />
-                            Pay
-                          </button>
+                          {!p._pendingSync && (
+                            <button
+                              onClick={() => openPayModal(p)}
+                              title="Pay Due / Installment"
+                              className="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shadow-xs flex items-center gap-0.5"
+                            >
+                              <CreditCard className="w-2.5 h-2.5" />
+                              Pay
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -523,50 +527,54 @@ export default function Purchases() {
                       )}
                     </td>
                     <td className="px-3.5 py-2.5 text-center">
-                      <div className="flex items-center justify-center gap-1.5">
-                        <button
-                          onClick={() => startEdit(p)}
-                          title="Edit Purchase (Items & Quantities)"
-                          className="p-1.5 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => openView(p)}
-                          title="View Purchase Details"
-                          className="p-1.5 text-[#0A4174] dark:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => printPurchase(p)}
-                          title="Print Purchase Voucher"
-                          className="p-1.5 text-[#5A6B82] hover:text-[#1C2736] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
-                        >
-                          <Printer className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => openHistory(p)}
-                          title="View Timeline / History"
-                          className="p-1.5 text-[#5A6B82] hover:text-[#1C2736] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
-                        >
-                          <History className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => openReturn(p)}
-                          title="Return items"
-                          className="p-1.5 text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0] hover:bg-[#E2EDF8] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => deletePurchase(p)}
-                          title="Delete Purchase"
-                          className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      {p._pendingSync ? (
+                        <span className="text-[10px] text-[#5A6B82] dark:text-[#94A3B8] italic">Syncs then editable</span>
+                      ) : (
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            onClick={() => startEdit(p)}
+                            title="Edit Purchase (Items & Quantities)"
+                            className="p-1.5 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg transition-colors"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => openView(p)}
+                            title="View Purchase Details"
+                            className="p-1.5 text-[#0B4228] dark:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => printPurchase(p)}
+                            title="Print Purchase Voucher"
+                            className="p-1.5 text-[#5A6B82] hover:text-[#1C2736] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => openHistory(p)}
+                            title="View Timeline / History"
+                            className="p-1.5 text-[#5A6B82] hover:text-[#1C2736] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                          >
+                            <History className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => openReturn(p)}
+                            title="Return items"
+                            className="p-1.5 text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158] hover:bg-[#E6F2EB] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => deletePurchase(p)}
+                            title="Delete Purchase"
+                            className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -588,7 +596,7 @@ export default function Purchases() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#121E2C] p-5 shadow-2xl border border-[#DCE5EF] dark:border-[#22354B]">
             <h3 className="mb-2 font-bold text-sm flex items-center gap-2">
-              <RotateCcw className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+              <RotateCcw className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
               Return Items — {returning.purchase_no}
             </h3>
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -610,10 +618,10 @@ export default function Purchases() {
               ))}
             </div>
             <div className="mt-4 flex gap-2 text-xs">
-              <button onClick={submitReturn} className="flex-1 rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold py-2 shadow-sm">
+              <button onClick={submitReturn} className="flex-1 rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold py-2 shadow-sm">
                 Confirm Return
               </button>
-              <button onClick={() => setReturning(null)} className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] py-2 hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]">
+              <button onClick={() => setReturning(null)} className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] py-2 hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]">
                 Cancel
               </button>
             </div>
@@ -632,7 +640,7 @@ export default function Purchases() {
               </>
             ) : (
               <>
-                <Plus className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <Plus className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 <span>{t('purchases.new_purchase')}</span>
               </>
             )}
@@ -664,7 +672,7 @@ export default function Purchases() {
               required
               value={supplierId}
               onChange={(e) => setSupplierId(e.target.value)}
-              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             >
               <option value="">-- Choose Supplier --</option>
               {suppliers.map((s) => (
@@ -693,7 +701,7 @@ export default function Purchases() {
                       required
                       value={it.product_id}
                       onChange={(e) => updateItem(i, { product_id: e.target.value })}
-                      className="flex-1 rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-2 py-1.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                      className="flex-1 rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-2 py-1.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     >
                       <option value="">{t('purchases.select_product')}</option>
                       {products.map((p) => (
@@ -774,7 +782,7 @@ export default function Purchases() {
                     </div>
                     <div>
                       <span className="text-[#5A6B82] font-semibold block text-[10px]">Subtotal</span>
-                      <div className="w-full rounded border border-transparent bg-[#E2EDF8] dark:bg-[#1A2A3D] px-1.5 py-1 text-right font-bold text-[#0A4174] dark:text-[#4A8CD2] truncate">
+                      <div className="w-full rounded border border-transparent bg-[#E6F2EB] dark:bg-[#1A2A3D] px-1.5 py-1 text-right font-bold text-[#0B4228] dark:text-[#D4AF37] truncate">
                         {formatCurrency(subtotal, currency)}
                       </div>
                     </div>
@@ -785,7 +793,7 @@ export default function Purchases() {
                       value={it.serials_text}
                       onChange={(e) => updateItem(i, { serials_text: e.target.value })}
                       placeholder="Comma separated IMEIs (e.g. 123456789012345, 987654321098765)"
-                      className="w-full rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-2 py-1.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-mono text-[11px]"
+                      className="w-full rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-2 py-1.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-mono text-[11px]"
                     />
                   )}
                 </div>
@@ -795,7 +803,7 @@ export default function Purchases() {
             <button
               type="button"
               onClick={addRow}
-              className="text-xs text-[#0A4174] dark:text-[#4A8CD2] font-semibold hover:underline flex items-center gap-1"
+              className="text-xs text-[#0B4228] dark:text-[#D4AF37] font-semibold hover:underline flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
               {t('purchases.add_item')}
@@ -818,7 +826,7 @@ export default function Purchases() {
                 <button
                   type="button"
                   onClick={handleAutoFillPaid}
-                  className="text-[10px] text-[#0A4174] dark:text-[#4A8CD2] hover:underline"
+                  className="text-[10px] text-[#0B4228] dark:text-[#D4AF37] hover:underline"
                 >
                   Pay Full Total
                 </button>
@@ -832,7 +840,7 @@ export default function Purchases() {
                   setPaidAmount(val === '' ? '' : val.replace(/^0+(?=\d)/, ''));
                 }}
                 placeholder={grandTotal.toFixed(2)}
-                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 font-bold text-emerald-600 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 font-bold text-emerald-600 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
               />
             </div>
           </div>
@@ -842,7 +850,7 @@ export default function Purchases() {
             className={`w-full rounded-lg text-white font-bold py-2.5 transition-colors shadow-sm text-xs mt-2 ${
               editingPurchase
                 ? 'bg-amber-600 hover:bg-amber-700'
-                : 'bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] dark:text-[#0B131E]'
+                : 'bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] dark:text-[#0B131E]'
             }`}
           >
             {editingPurchase ? 'Update Purchase & Stock' : 'Save Purchase'}
@@ -856,7 +864,7 @@ export default function Purchases() {
           <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#121E2C] p-5 shadow-2xl border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
               <h3 className="font-bold text-sm text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <Eye className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 Purchase Details: {viewingPurchase.purchase_no}
               </h3>
               <button onClick={() => setViewingPurchase(null)} className="text-[#5A6B82] hover:text-[#1C2736]">
@@ -897,13 +905,13 @@ export default function Purchases() {
             </div>
             <div className="flex justify-between items-center pt-2 border-t border-[#DCE5EF] dark:border-[#22354B] text-xs font-bold">
               <span>Grand Total:</span>
-              <span className="text-base text-[#0A4174] dark:text-[#4A8CD2]">{formatCurrency(viewingPurchase.grand_total, currency)}</span>
+              <span className="text-base text-[#0B4228] dark:text-[#D4AF37]">{formatCurrency(viewingPurchase.grand_total, currency)}</span>
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => printPurchase(viewingPurchase)}
-                className="flex-1 py-2 rounded-xl bg-[#0A4174] text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 rounded-xl bg-[#0B4228] text-white font-bold text-xs flex items-center justify-center gap-1.5"
               >
                 <Printer className="w-4 h-4" /> Print Voucher
               </button>
@@ -925,7 +933,7 @@ export default function Purchases() {
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#121E2C] p-5 shadow-2xl border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
               <h3 className="font-bold text-sm text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-2">
-                <History className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <History className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 Audit Timeline — {historyPurchase.purchase_no}
               </h3>
               <button onClick={() => setHistoryPurchase(null)} className="text-[#5A6B82] hover:text-[#1C2736]">
@@ -942,7 +950,7 @@ export default function Purchases() {
                 </div>
               </div>
               <div className="flex items-start gap-2.5 p-2 rounded-lg bg-[#F4F7FB] dark:bg-[#1A2A3D]">
-                <ShoppingBag className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2] mt-0.5" />
+                <ShoppingBag className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37] mt-0.5" />
                 <div>
                   <div className="font-bold text-[#1C2736] dark:text-[#F1F5F9]">{historyPurchase.items?.length || 0} Products Cataloged</div>
                   <div className="text-[11px] text-[#5A6B82]">Products added into store available stock for billing.</div>

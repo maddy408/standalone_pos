@@ -218,10 +218,10 @@ body,
   background: rgba(34, 53, 75, 0.8);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #0A4174;
+  background: #0B4228;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #4A8CD2;
+  background: #D4AF37;
 }
 
 /* Mobile App Native Feel & Safe Area Insets */

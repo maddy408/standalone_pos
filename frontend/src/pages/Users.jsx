@@ -86,12 +86,12 @@ export default function Users() {
         <div className="flex items-center gap-2">
           <Link
             to="/settings"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
           >
             <Settings className="w-3.5 h-3.5" />
             <span>General Settings</span>
           </Link>
-          <span className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-xs flex items-center gap-1.5">
+          <span className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-xs flex items-center gap-1.5">
             <UserCheck className="w-3.5 h-3.5" />
             <span>Users & Roles</span>
           </span>
@@ -99,7 +99,7 @@ export default function Users() {
 
         <Link
           to="/settings"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] bg-[#E2EDF8] dark:bg-[#1A2A3D] hover:bg-[#C5D8ED] dark:hover:bg-[#22354B] transition-all"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] bg-[#E6F2EB] dark:bg-[#1A2A3D] hover:bg-[#C5D8ED] dark:hover:bg-[#22354B] transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Master Settings</span>
@@ -110,14 +110,14 @@ export default function Users() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />
+              <UserCheck className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />
               {t('users.title')}
             </h1>
             <p className="text-xs text-[#5A6B82]">Manage cashier, manager & admin credentials</p>
           </div>
           <Link
             to="/users/roles"
-            className="text-xs font-semibold text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0] flex items-center gap-1.5 bg-[#E2EDF8] dark:bg-[#1A2A3D] px-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B]"
+            className="text-xs font-semibold text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158] flex items-center gap-1.5 bg-[#E6F2EB] dark:bg-[#1A2A3D] px-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B]"
           >
             <ShieldCheck className="w-4 h-4" />
             {t('users.manage_roles_link')}
@@ -141,7 +141,7 @@ export default function Users() {
                   <td className="px-3.5 py-2.5 font-medium">{u.username}</td>
                   <td className="px-3.5 py-2.5">{u.full_name}</td>
                   <td className="px-3.5 py-2.5">
-                    <span className="capitalize font-semibold text-[#1C2736] dark:text-[#94A3B8] bg-[#E2EDF8] dark:bg-[#1A2A3D] px-2 py-0.5 rounded">
+                    <span className="capitalize font-semibold text-[#1C2736] dark:text-[#94A3B8] bg-[#E6F2EB] dark:bg-[#1A2A3D] px-2 py-0.5 rounded">
                       {u.role}
                     </span>
                   </td>
@@ -152,7 +152,7 @@ export default function Users() {
                         {t('common.active')}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[#5A6B82] dark:text-[#94A3B8] font-medium bg-[#E2EDF8] dark:bg-[#1A2A3D] px-2 py-0.5 rounded">
+                      <span className="inline-flex items-center gap-1 text-[#5A6B82] dark:text-[#94A3B8] font-medium bg-[#E6F2EB] dark:bg-[#1A2A3D] px-2 py-0.5 rounded">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#5A6B82]"></span>
                         {t('common.inactive')}
                       </span>
@@ -163,7 +163,7 @@ export default function Users() {
                       <button
                         onClick={() => startEdit(u)}
                         title="Edit User"
-                        className="p-1.5 text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0] hover:bg-[#E2EDF8] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                        className="p-1.5 text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158] hover:bg-[#E6F2EB] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -191,7 +191,7 @@ export default function Users() {
       <div className="rounded-xl bg-white dark:bg-[#121E2C] p-5 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4 self-start">
         <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
           <h2 className="font-bold text-sm flex items-center gap-2">
-            <UserPlus className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <UserPlus className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
             {isEditing ? t('users.edit_user') : t('users.add_user')}
           </h2>
           {isEditing && (
@@ -223,7 +223,7 @@ export default function Users() {
               disabled={!!form.id}
               value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value })}
-              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 disabled:opacity-60 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 disabled:opacity-60 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             />
           </div>
 
@@ -234,7 +234,7 @@ export default function Users() {
             <input
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             />
           </div>
 
@@ -255,12 +255,12 @@ export default function Users() {
                 value={form.password}
                 placeholder={form.id ? '••••••••  (Enter new password to change)' : 'Enter password'}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent pl-3 pr-10 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent pl-3 pr-10 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A6B82] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] p-1 transition-colors"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A6B82] hover:text-[#0B4228] dark:hover:text-[#D4AF37] p-1 transition-colors"
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -275,7 +275,7 @@ export default function Users() {
             <select
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
-              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             >
               <option value="cashier">{t('users.role_cashier')}</option>
               <option value="manager">{t('users.role_manager')}</option>
@@ -291,7 +291,7 @@ export default function Users() {
               <select
                 value={form.is_active ? 1 : 0}
                 onChange={(e) => setForm({ ...form, is_active: Number(e.target.value) })}
-                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
               >
                 <option value={1}>Active</option>
                 <option value={0}>Inactive (Deactivated)</option>
@@ -302,7 +302,7 @@ export default function Users() {
           <div className="pt-2 flex gap-2">
             <button
               type="submit"
-              className="flex-1 rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold py-2 transition-colors shadow-sm"
+              className="flex-1 rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold py-2 transition-colors shadow-sm"
             >
               {form.id ? 'Save Changes' : t('common.save')}
             </button>
@@ -313,7 +313,7 @@ export default function Users() {
                 setIsEditing(false);
                 setError('');
               }}
-              className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] px-4 py-2 hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+              className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] px-4 py-2 hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
             >
               Reset
             </button>

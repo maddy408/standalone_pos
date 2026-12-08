@@ -70,7 +70,7 @@ export default function Login() {
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2.5 focus:ring-2 focus:ring-[#0A4174]/30 focus:border-[#0A4174] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2.5 focus:ring-2 focus:ring-[#0B4228]/30 focus:border-[#0B4228] focus:outline-none transition-colors"
               autoFocus
             />
           </div>
@@ -84,12 +84,12 @@ export default function Login() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] pl-3.5 pr-10 py-2.5 focus:ring-2 focus:ring-[#0A4174]/30 focus:border-[#0A4174] focus:outline-none transition-colors"
+                className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] pl-3.5 pr-10 py-2.5 focus:ring-2 focus:ring-[#0B4228]/30 focus:border-[#0B4228] focus:outline-none transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A6B82] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] p-1 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A6B82] hover:text-[#0B4228] dark:hover:text-[#D4AF37] p-1 transition-colors"
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -100,14 +100,14 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] py-3 font-bold text-white dark:text-[#0B131E] shadow-md transition-colors disabled:opacity-50 mt-3 text-sm"
+            className="w-full rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] py-3 font-bold text-white dark:text-[#0B131E] shadow-md transition-colors disabled:opacity-50 mt-3 text-sm"
           >
             {loading ? 'Signing in...' : t('auth.login')}
           </button>
         </div>
 
         <div className="mt-6 pt-4 border-t border-[#DCE5EF] dark:border-[#22354B] text-center text-xs text-[#5A6B82] dark:text-[#94A3B8] bg-[#F4F7FB] dark:bg-[#0B131E] p-3 rounded-xl border">
-          Default: <span className="font-mono font-semibold text-[#0A4174] dark:text-[#4A8CD2]">admin</span> / <span className="font-mono font-semibold text-[#0A4174] dark:text-[#4A8CD2]">Admin@123</span>
+          Default: <span className="font-mono font-semibold text-[#0B4228] dark:text-[#D4AF37]">admin</span> / <span className="font-mono font-semibold text-[#0B4228] dark:text-[#D4AF37]">Admin@123</span>
         </div>
       </form>
     </div>

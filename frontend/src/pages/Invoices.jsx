@@ -6,6 +6,7 @@ import { formatCurrency } from '../utils/currency';
 import { useAuth } from '../hooks/useAuth';
 import { openReceiptWindow } from '../print/receipt';
 import InvoicePreviewModal from '../components/InvoicePreviewModal';
+import { fetchWithCache } from '../utils/offlineData';
 import {
   FileText,
   Printer,
@@ -44,6 +45,8 @@ export default function Invoices() {
   const canCancel = can('pos.cancel_invoice');
   const canReturn = can('pos.sales_return');
 
+  const [offline, setOffline] = useState(false);
+
   const load = () => {
     const params = {
       limit: 500,
@@ -51,9 +54,11 @@ export default function Invoices() {
       from: filterFrom || undefined,
       to: filterTo || undefined,
     };
-    api.get('/invoices', { params }).then(({ data }) => {
-      const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
-      setInvoices(list);
+    // Offline fallback returns the full cached set unfiltered (date/customer
+    // filters are a server-side concern); still far better than a blank list.
+    fetchWithCache('/invoices', 'invoices', params, (d) => (Array.isArray(d) ? d : d?.data || [])).then(({ data, offline }) => {
+      setInvoices(data);
+      setOffline(offline);
     }).catch((err) => {
       console.error(err);
       setInvoices([]);
@@ -131,7 +136,7 @@ export default function Invoices() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <FileText className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />
             {t('invoices.title')}
           </h1>
           <p className="text-xs text-[#5A6B82]">Sales receipt logs, customer billing history & thermal printouts</p>
@@ -146,14 +151,14 @@ export default function Invoices() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by invoice # or customer name..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
           />
         </div>
 
         <select
           value={filterCustomer}
           onChange={(e) => setFilterCustomer(e.target.value)}
-          className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+          className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
         >
           <option value="">All Customers</option>
           {customers.map((c) => (
@@ -176,7 +181,7 @@ export default function Invoices() {
                 setFilterTo(newFrom);
               }
             }}
-            className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+            className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
           />
           <span>To:</span>
           <input
@@ -190,7 +195,7 @@ export default function Invoices() {
               }
               setFilterTo(newTo);
             }}
-            className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+            className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
           />
         </div>
 
@@ -233,13 +238,13 @@ export default function Invoices() {
                     {inv.customer_name || t('invoices.walk_in')}
                   </div>
                   {inv.slogan && (
-                    <div className="text-[10px] text-[#0A4174] dark:text-[#4A8CD2] italic font-mono truncate max-w-xs">
+                    <div className="text-[10px] text-[#0B4228] dark:text-[#D4AF37] italic font-mono truncate max-w-xs">
                       "{inv.slogan}"
                     </div>
                   )}
                 </td>
                 <td className="px-3.5 py-2.5">
-                  <span className="capitalize font-medium text-[10px] px-2 py-0.5 rounded bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#5A6B82] dark:text-[#94A3B8]">
+                  <span className="capitalize font-medium text-[10px] px-2 py-0.5 rounded bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#5A6B82] dark:text-[#94A3B8]">
                     {inv.customer_type || 'Retail'}
                   </span>
                 </td>
@@ -268,14 +273,14 @@ export default function Invoices() {
                     <button
                       onClick={() => reprint(inv.id)}
                       title="View & Print Invoice Receipt"
-                      className="p-1.5 text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                      className="p-1.5 text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
                     >
                       <Eye className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => reprint(inv.id)}
                       title="Print Invoice Receipt"
-                      className="p-1.5 text-[#5A6B82] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                      className="p-1.5 text-[#5A6B82] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
                     >
                       <Printer className="w-3.5 h-3.5" />
                     </button>
@@ -299,7 +304,7 @@ export default function Invoices() {
                       <button
                         onClick={() => openReturn(inv)}
                         title="Sales Return"
-                        className="p-1.5 text-[#0A4174] dark:text-[#4A8CD2] hover:text-[#062E52] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                        className="p-1.5 text-[#0B4228] dark:text-[#D4AF37] hover:text-[#062818] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
@@ -333,7 +338,7 @@ export default function Invoices() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#121E2C] p-5 shadow-2xl border border-[#DCE5EF] dark:border-[#22354B]">
             <h3 className="mb-2 font-bold text-sm flex items-center gap-2">
-              <RotateCcw className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+              <RotateCcw className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
               Return Items — Invoice #{returning.invoice_no}
             </h3>
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -357,13 +362,13 @@ export default function Invoices() {
             <div className="mt-4 flex gap-2 text-xs">
               <button
                 onClick={submitReturn}
-                className="flex-1 rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold py-2 shadow-sm"
+                className="flex-1 rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold py-2 shadow-sm"
               >
                 Confirm Return
               </button>
               <button
                 onClick={() => setReturning(null)}
-                className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] py-2 hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+                className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] py-2 hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
               >
                 Cancel
               </button>
@@ -502,14 +507,14 @@ function InvoiceEditModal({ invoice, products, currency, onClose, onSaved }) {
         <div className="flex items-center justify-between border-b border-[#DCE5EF] dark:border-[#22354B] pb-3">
           <div>
             <h3 className="font-bold text-sm text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-2">
-              <Edit2 className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+              <Edit2 className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
               Update Invoice #{invoice.invoice_no}
             </h3>
             <p className="text-[11px] text-[#5A6B82]">
               Customer: <strong>{invoice.customer_name || 'Walk-in'}</strong> • Adjust items, reduce/add quantities
             </p>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg text-[#5A6B82] hover:bg-[#E2EDF8]">
+          <button onClick={onClose} className="p-1 rounded-lg text-[#5A6B82] hover:bg-[#E6F2EB]">
             <XCircle className="w-4 h-4" />
           </button>
         </div>
@@ -525,7 +530,7 @@ function InvoiceEditModal({ invoice, products, currency, onClose, onSaved }) {
           <select
             value={selectedAddProductId}
             onChange={(e) => setSelectedAddProductId(e.target.value)}
-            className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0A4174]"
+            className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] px-3 py-1.5 text-xs focus:ring-1 focus:ring-[#0B4228]"
           >
             <option value="">-- Add New Product to Invoice --</option>
             {products.map((p) => (
@@ -538,7 +543,7 @@ function InvoiceEditModal({ invoice, products, currency, onClose, onSaved }) {
             type="button"
             onClick={handleAddNewItem}
             disabled={!selectedAddProductId}
-            className="px-3 py-1.5 rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] text-white text-xs font-bold disabled:opacity-50"
+            className="px-3 py-1.5 rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] text-white text-xs font-bold disabled:opacity-50"
           >
             + Add
           </button>
@@ -571,7 +576,7 @@ function InvoiceEditModal({ invoice, products, currency, onClose, onSaved }) {
                       className="w-20 rounded border border-[#DCE5EF] dark:border-[#22354B] px-2 py-1 text-center font-bold"
                     />
                   </td>
-                  <td className="px-3 py-2 text-right font-bold text-[#0A4174] dark:text-[#4A8CD2]">
+                  <td className="px-3 py-2 text-right font-bold text-[#0B4228] dark:text-[#D4AF37]">
                     {formatCurrency(it.qty * it.unit_price, currency)}
                   </td>
                   <td className="px-2 py-2 text-center">
@@ -616,7 +621,7 @@ function InvoiceEditModal({ invoice, products, currency, onClose, onSaved }) {
               className="w-24 rounded border border-[#DCE5EF] dark:border-[#22354B] px-2 py-0.5 text-right"
             />
           </div>
-          <div className="flex justify-between font-bold text-sm border-t border-[#DCE5EF] dark:border-[#22354B] pt-2 text-[#0A4174] dark:text-[#4A8CD2]">
+          <div className="flex justify-between font-bold text-sm border-t border-[#DCE5EF] dark:border-[#22354B] pt-2 text-[#0B4228] dark:text-[#D4AF37]">
             <span>Grand Total:</span>
             <span>{formatCurrency(grandTotal, currency)}</span>
           </div>
@@ -649,7 +654,7 @@ function InvoiceEditModal({ invoice, products, currency, onClose, onSaved }) {
             type="button"
             onClick={handleSave}
             disabled={saving || items.length === 0}
-            className="px-4 py-2 rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] text-xs font-bold disabled:opacity-50 shadow-sm"
+            className="px-4 py-2 rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] text-xs font-bold disabled:opacity-50 shadow-sm"
           >
             {saving ? 'Updating...' : 'Save Updated Invoice'}
           </button>

@@ -13,6 +13,7 @@ export function SettingsProvider({ children }) {
     if (!data) return data;
     return {
       ...data,
+      business_type: data.business_type || 'furniture',
       currency_symbol: getCurrencySymbol(data.currency_symbol),
     };
   };

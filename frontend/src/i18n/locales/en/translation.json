@@ -104,7 +104,9 @@
     "pending": "{{count}} pending",
     "last_synced": "Last synced",
     "never": "Never",
-    "sync_failed": "Sync failed"
+    "sync_failed": "Sync failed",
+    "failed": "{{count}} failed",
+    "failed_hint": "These items failed to sync and will retry automatically — open Settings → Offline Synchronization to review or discard them"
   },
   "settings": {
     "title": "Master Settings",

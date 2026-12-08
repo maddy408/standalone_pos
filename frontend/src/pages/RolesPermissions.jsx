@@ -61,7 +61,7 @@ export default function RolesPermissions() {
     <div className="space-y-6 font-sans">
       <div>
         <h1 className="text-xl font-black text-[#1C2736] dark:text-[#F1F5F9] tracking-tight flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />
+          <ShieldCheck className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />
           {t('roles_permissions.title')}
         </h1>
         <p className="text-xs text-[#5A6B82] dark:text-[#94A3B8] mt-0.5">
@@ -73,7 +73,7 @@ export default function RolesPermissions() {
         <h2 className="mb-3 text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">{t('roles_permissions.default_matrix')}</h2>
         <table className="min-w-full text-xs">
           <thead>
-            <tr className="bg-[#E2EDF8]/60 dark:bg-[#1A2A3D] text-left text-[#5A6B82] dark:text-[#94A3B8] font-semibold">
+            <tr className="bg-[#E6F2EB]/60 dark:bg-[#1A2A3D] text-left text-[#5A6B82] dark:text-[#94A3B8] font-semibold">
               <th className="px-3.5 py-2.5">{t('roles_permissions.permission')}</th>
               <th className="px-3.5 py-2.5 text-center">{t('roles_permissions.admin')}</th>
               <th className="px-3.5 py-2.5 text-center">{t('roles_permissions.manager')}</th>
@@ -84,7 +84,7 @@ export default function RolesPermissions() {
             {categories.map((cat) => (
               <Fragment key={cat}>
                 <tr className="bg-[#F4F7FB] dark:bg-[#1A2A3D]/50">
-                  <td colSpan={4} className="px-3.5 py-1.5 text-[11px] font-black uppercase text-[#0A4174] dark:text-[#4A8CD2] tracking-wider">{cat}</td>
+                  <td colSpan={4} className="px-3.5 py-1.5 text-[11px] font-black uppercase text-[#0B4228] dark:text-[#D4AF37] tracking-wider">{cat}</td>
                 </tr>
                 {permissions
                   .filter((p) => p.category === cat)
@@ -92,7 +92,7 @@ export default function RolesPermissions() {
                     <tr key={p.code} className="border-t border-[#DCE5EF] dark:border-[#22354B] hover:bg-[#F4F7FB]/50 dark:hover:bg-[#1A2A3D]/30">
                       <td className="px-3.5 py-2 text-[#1C2736] dark:text-[#F1F5F9] font-medium">{label(p)}</td>
                       <td className="px-3.5 py-2 text-center">
-                        <input type="checkbox" checked readOnly disabled className="accent-[#0A4174] opacity-50 cursor-not-allowed" />
+                        <input type="checkbox" checked readOnly disabled className="accent-[#0B4228] opacity-50 cursor-not-allowed" />
                       </td>
                       {ROLES.map((role) => (
                         <td key={role} className="px-3.5 py-2 text-center">
@@ -100,7 +100,7 @@ export default function RolesPermissions() {
                             type="checkbox"
                             checked={matrix[role]?.includes(p.code) || false}
                             onChange={() => toggleRolePerm(role, p.code, matrix[role]?.includes(p.code))}
-                            className="accent-[#0A4174] w-4 h-4 cursor-pointer rounded"
+                            className="accent-[#0B4228] w-4 h-4 cursor-pointer rounded"
                           />
                         </td>
                       ))}
@@ -120,7 +120,7 @@ export default function RolesPermissions() {
         <select
           value={selectedUserId}
           onChange={(e) => loadOverrides(e.target.value)}
-          className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 text-xs font-semibold focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+          className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 text-xs font-semibold focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
         >
           <option value="">{t('roles_permissions.select_user')}</option>
           {users.map((u) => (

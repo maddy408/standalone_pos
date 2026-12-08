@@ -100,7 +100,7 @@ export default function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
           <div className="flex items-center gap-2">
-            <Camera className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <Camera className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
             <h3 className="font-bold text-sm text-[#1C2736] dark:text-[#F1F5F9]">
               Live Barcode Scanner
             </h3>
@@ -110,7 +110,7 @@ export default function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }) 
               stopScanner();
               onClose();
             }}
-            className="p-1 rounded-lg text-[#5A6B82] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+            className="p-1 rounded-lg text-[#5A6B82] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
           >
             <X className="w-4 h-4" />
           </button>

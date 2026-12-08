@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '../config/api';
+import { cacheList, getCachedList } from '../db/db';
 
 const ACTION_COLORS = {
   create: 'text-emerald-600',
-  update: 'text-[#0A4174] dark:text-[#4A8CD2]',
+  update: 'text-[#0B4228] dark:text-[#D4AF37]',
   delete: 'text-red-500',
   cancel: 'text-red-500',
-  adjust: 'text-[#0A4174] dark:text-[#4A8CD2]',
+  adjust: 'text-[#0B4228] dark:text-[#D4AF37]',
   login: 'text-[#5A6B82] dark:text-[#94A3B8]',
 };
 
@@ -27,6 +28,13 @@ export default function AuditLog() {
     api.get('/audit-log', { params }).then(({ data }) => {
       setEntries(data.data);
       setTotalPages(data.total_pages);
+      cacheList('audit_log', data.data);
+    }).catch(async (err) => {
+      if (err.response) return;
+      // Offline: pagination/filters aren't meaningful against the cache, so
+      // just surface whatever was last synced rather than leaving this blank.
+      setEntries(await getCachedList('audit_log'));
+      setTotalPages(1);
     });
   };
 
@@ -82,7 +90,7 @@ export default function AuditLog() {
           onChange={(e) => setFilters({ ...filters, to: e.target.value })}
           className="rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1.5 text-sm"
         />
-        <button onClick={applyFilters} className="rounded-md bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] -bold  shadow-sm">{t('common.filter')}</button>
+        <button onClick={applyFilters} className="rounded-md bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] -bold  shadow-sm">{t('common.filter')}</button>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C]">

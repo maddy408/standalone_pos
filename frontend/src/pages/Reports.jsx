@@ -101,7 +101,7 @@ export default function Reports() {
             key={key}
             onClick={() => handleTabChange(key)}
             className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-              tab === key ? 'bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E]' : 'border border-[#DCE5EF] dark:border-[#22354B]'
+              tab === key ? 'bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E]' : 'border border-[#DCE5EF] dark:border-[#22354B]'
             }`}
           >
             {t(`reports.tabs.${key}`)}
@@ -138,7 +138,7 @@ export default function Reports() {
             }}
             className="rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1 text-sm"
           />
-          <button onClick={load} className="rounded-md bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] px-4 py-1.5 font-bold text-xs shadow-sm">{t('reports.apply')}</button>
+          <button onClick={load} className="rounded-md bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] px-4 py-1.5 font-bold text-xs shadow-sm">{t('reports.apply')}</button>
         </div>
       )}
 
@@ -532,7 +532,7 @@ function SalesReportsSection({ currency }) {
             key={s.key}
             onClick={() => setSub(s.key)}
             className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-              sub === s.key ? 'bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E]' : 'border border-[#DCE5EF] dark:border-[#22354B]'
+              sub === s.key ? 'bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E]' : 'border border-[#DCE5EF] dark:border-[#22354B]'
             }`}
           >
             {t(`reports.sales_reports_tabs.${s.key}`)}
@@ -568,7 +568,7 @@ function SalesReportsSection({ currency }) {
           }}
           className="rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-2 py-1 text-sm"
         />
-        <button onClick={load} className="rounded-md bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] px-4 py-1.5 font-bold text-xs shadow-sm">{t('reports.apply')}</button>
+        <button onClick={load} className="rounded-md bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] px-4 py-1.5 font-bold text-xs shadow-sm">{t('reports.apply')}</button>
         <button onClick={resetDates} className="text-xs font-bold text-[#5A6B82] dark:text-[#94A3B8] hover:underline">{t('reports.reset')}</button>
 
         {config?.searchable && (
@@ -599,7 +599,7 @@ function SalesReportsSection({ currency }) {
                 cols={categoryCols}
                 totalKeys={SALES_WISE_TOTAL_KEYS}
               />
-              <h3 className="mb-1 mt-5 font-semibold text-sm text-[#0A4174] dark:text-[#4A8CD2]">{t('reports.sales_reports_tabs.subcategory')}</h3>
+              <h3 className="mb-1 mt-5 font-semibold text-sm text-[#0B4228] dark:text-[#D4AF37]">{t('reports.sales_reports_tabs.subcategory')}</h3>
               <Table
                 title={t('reports.sales_reports_tabs.subcategory')}
                 subtitle={`${from} ${t('reports.to')} ${to}`}
@@ -629,7 +629,7 @@ function SalesReportsSection({ currency }) {
 
 function Stat({ label, value, highlight }) {
   return (
-    <div className={`rounded-md p-3 ${highlight ? 'bg-[#E2EDF8] dark:bg-[#1A2A3D]' : 'bg-[#F4F7FB] dark:bg-[#1A2A3D]'}`}>
+    <div className={`rounded-md p-3 ${highlight ? 'bg-[#E6F2EB] dark:bg-[#1A2A3D]' : 'bg-[#F4F7FB] dark:bg-[#1A2A3D]'}`}>
       <div className="text-xs text-[#5A6B82] dark:text-[#94A3B8]">{label}</div>
       <div className="text-lg font-bold">{value}</div>
     </div>
@@ -675,7 +675,7 @@ function Table({ rows, cols, emptyText, title, filenameBase, subtitle, totalKeys
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
         {selected.size > 0 ? (
-          <div className="text-xs text-[#0A4174] dark:text-[#4A8CD2] font-semibold">
+          <div className="text-xs text-[#0B4228] dark:text-[#D4AF37] font-semibold">
             {t('reports.selected_banner', { count: selected.size })}{' '}
             <button onClick={() => setSelected(new Set())} className="underline hover:no-underline">{t('reports.clear_selection')}</button>
           </div>
@@ -688,8 +688,8 @@ function Table({ rows, cols, emptyText, title, filenameBase, subtitle, totalKeys
               onClick={() => exportTableCsv(filenameBase, cols, exportRows)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold border ${
                 selected.size > 0
-                  ? 'bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] border-transparent'
-                  : 'border-[#DCE5EF] dark:border-[#22354B] text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2]'
+                  ? 'bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] border-transparent'
+                  : 'border-[#DCE5EF] dark:border-[#22354B] text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37]'
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5" /> {t('reports.export_excel')}{selected.size > 0 ? ` (${selected.size})` : ''}
@@ -698,8 +698,8 @@ function Table({ rows, cols, emptyText, title, filenameBase, subtitle, totalKeys
               onClick={() => printTable(title, cols, exportRows, subtitle)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold border ${
                 selected.size > 0
-                  ? 'bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] border-transparent'
-                  : 'border-[#DCE5EF] dark:border-[#22354B] text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2]'
+                  ? 'bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] border-transparent'
+                  : 'border-[#DCE5EF] dark:border-[#22354B] text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37]'
               }`}
             >
               <Printer className="w-3.5 h-3.5" /> {t('common.print')}{selected.size > 0 ? ` (${selected.size})` : ''}
@@ -712,7 +712,7 @@ function Table({ rows, cols, emptyText, title, filenameBase, subtitle, totalKeys
         <thead className="bg-[#F4F7FB] dark:bg-[#1A2A3D] text-left">
           <tr>
             <th className="px-2 py-2 w-8">
-              <input type="checkbox" checked={allSelected} onChange={toggleAll} className="accent-[#0A4174]" />
+              <input type="checkbox" checked={allSelected} onChange={toggleAll} className="accent-[#0B4228]" />
             </th>
             {cols.map(([key, label]) => (
               <th key={key} className="px-3 py-2">{label}</th>
@@ -723,10 +723,10 @@ function Table({ rows, cols, emptyText, title, filenameBase, subtitle, totalKeys
           {safeRows.map((row, i) => (
             <tr
               key={i}
-              className={`border-t border-[#DCE5EF] dark:border-[#22354B] ${selected.has(i) ? 'bg-[#E2EDF8]/60 dark:bg-[#1A2A3D]/60' : ''}`}
+              className={`border-t border-[#DCE5EF] dark:border-[#22354B] ${selected.has(i) ? 'bg-[#E6F2EB]/60 dark:bg-[#1A2A3D]/60' : ''}`}
             >
               <td className="px-2 py-2">
-                <input type="checkbox" checked={selected.has(i)} onChange={() => toggleRow(i)} className="accent-[#0A4174]" />
+                <input type="checkbox" checked={selected.has(i)} onChange={() => toggleRow(i)} className="accent-[#0B4228]" />
               </td>
               {cols.map(([key, _, formatter]) => (
                 <td key={key} className="px-3 py-2">{formatter ? formatter(row[key]) : row[key]}</td>

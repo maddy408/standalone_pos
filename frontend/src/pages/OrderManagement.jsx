@@ -9,6 +9,7 @@ import { openOrderSlipWindow } from '../print/orderSlip';
 import OrderPreviewModal from '../components/OrderPreviewModal';
 import { exportTableCsv } from '../utils/reportExport';
 import VanSales from './VanSales';
+import { fetchWithCache } from '../utils/offlineData';
 import {
   ClipboardList,
   Plus,
@@ -40,8 +41,8 @@ const NEXT_STATUS = {
 const STATUS_BADGE = {
   created: 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 font-bold',
   pending: 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400',
-  confirmed: 'bg-[#E2EDF8] text-[#0A4174] dark:bg-[#1A2A3D] dark:text-[#4A8CD2]',
-  processing: 'bg-[#E2EDF8] text-[#0A4174] dark:bg-[#1A2A3D] dark:text-[#4A8CD2]',
+  confirmed: 'bg-[#E6F2EB] text-[#0B4228] dark:bg-[#1A2A3D] dark:text-[#D4AF37]',
+  processing: 'bg-[#E6F2EB] text-[#0B4228] dark:bg-[#1A2A3D] dark:text-[#D4AF37]',
   ready: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400',
   completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400',
   cancelled: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400',
@@ -126,8 +127,8 @@ export default function OrderManagement() {
   const load = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get('/orders');
-      setOrders(Array.isArray(data) ? data : []);
+      const { data } = await fetchWithCache('/orders', 'orders');
+      setOrders(data);
     } catch {
       setOrders([]);
     } finally {
@@ -137,17 +138,17 @@ export default function OrderManagement() {
 
   useEffect(() => {
     load();
-    api.get('/customers').then(({ data }) => setCustomers(Array.isArray(data) ? data : [])).catch(() => {});
-    api.get('/users').then(({ data }) => setUsers(Array.isArray(data) ? data : [])).catch(() => {});
+    fetchWithCache('/customers', 'customers').then(({ data }) => setCustomers(data)).catch(() => {});
+    fetchWithCache('/users', 'users').then(({ data }) => setUsers(data)).catch(() => {});
     if (canViewVanStock) {
-      api.get('/vehicles', { params: { is_active: 1 } }).then(({ data }) => setVehicles(Array.isArray(data) ? data : [])).catch(() => {});
+      fetchWithCache('/vehicles', 'vehicles', { is_active: 1 }).then(({ data }) => setVehicles(data)).catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const params = settings?.business_type ? { business_type: settings.business_type } : {};
-    api.get('/products', { params }).then(({ data }) => setProducts(Array.isArray(data) ? data : [])).catch(() => {});
+    fetchWithCache('/products', 'products', params).then(({ data }) => setProducts(data)).catch(() => {});
   }, [settings?.business_type]);
 
   const resetForm = () => {
@@ -310,14 +311,14 @@ export default function OrderManagement() {
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2">
-            <ClipboardList className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <ClipboardList className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />
             {t('orders.title')}
           </h1>
           <p className="text-xs text-[#5A6B82] dark:text-[#94A3B8] mt-0.5">{t('orders.subtitle')}</p>
         </div>
         <button
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] px-3 py-1.5 text-xs font-bold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] px-3 py-1.5 text-xs font-bold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37]"
         >
           <RefreshCw className="w-3.5 h-3.5" /> {t('orders.refresh')}
         </button>
@@ -328,8 +329,8 @@ export default function OrderManagement() {
           onClick={() => setSection('pre_bookings')}
           className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
             section === 'pre_bookings'
-              ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-sm'
-              : 'text-[#5A6B82] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]'
+              ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-sm'
+              : 'text-[#5A6B82] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]'
           }`}
         >
           Customer Orders & Pre-Bookings
@@ -339,8 +340,8 @@ export default function OrderManagement() {
             onClick={() => setSection('van_sales')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
               section === 'van_sales'
-                ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-sm'
-                : 'text-[#5A6B82] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]'
+                ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-sm'
+                : 'text-[#5A6B82] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]'
             }`}
           >
             <Truck className="w-3.5 h-3.5" /> Van Sales & Distribution
@@ -357,7 +358,7 @@ export default function OrderManagement() {
         {canCreate && (
           <div className="lg:col-span-5">
             <div className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] p-4">
-              <h3 className="mb-3 font-bold text-sm flex items-center gap-1.5 text-[#0A4174] dark:text-[#4A8CD2]">
+              <h3 className="mb-3 font-bold text-sm flex items-center gap-1.5 text-[#0B4228] dark:text-[#D4AF37]">
                 <Plus className="w-4 h-4" /> {t('orders.new_order')}
               </h3>
               <form onSubmit={handleSubmit} className="space-y-3">
@@ -452,7 +453,7 @@ export default function OrderManagement() {
                             <div className="mt-0.5 ml-0.5 flex items-center gap-1.5">
                               <StockBadge product={product} qty={line.qty} t={t} />
                               {Number(product.tax_percent || 0) > 0 && (
-                                <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#0A4174] dark:text-[#4A8CD2]">
+                                <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#0B4228] dark:text-[#D4AF37]">
                                   GST {product.tax_percent}%
                                 </span>
                               )}
@@ -465,7 +466,7 @@ export default function OrderManagement() {
                   <button
                     type="button"
                     onClick={addLine}
-                    className="mt-1.5 text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline"
+                    className="mt-1.5 text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline"
                   >
                     + {t('orders.add_item')}
                   </button>
@@ -504,7 +505,7 @@ export default function OrderManagement() {
                 <button
                   type="submit"
                   disabled={!form.customer_id || submitting}
-                  className="w-full rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] py-2 text-xs font-bold disabled:opacity-50"
+                  className="w-full rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] py-2 text-xs font-bold disabled:opacity-50"
                 >
                   {submitting ? t('common.loading') : t('orders.create_order')}
                 </button>
@@ -528,7 +529,7 @@ export default function OrderManagement() {
               <button
                 onClick={exportOrders}
                 disabled={filteredOrders.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] px-2.5 py-1 text-xs font-bold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] px-2.5 py-1 text-xs font-bold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] disabled:opacity-40"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" /> {t('reports.export_excel')}
               </button>
@@ -579,7 +580,7 @@ export default function OrderManagement() {
                       </td>
                       <td className="px-2 py-2">
                         <div className="flex items-center justify-end gap-1">
-                          <button title={t('orders.view_details')} onClick={() => setViewingOrder(o)} className="p-1 text-[#5A6B82] hover:text-[#0A4174] dark:hover:text-[#4A8CD2]">
+                          <button title={t('orders.view_details')} onClick={() => setViewingOrder(o)} className="p-1 text-[#5A6B82] hover:text-[#0B4228] dark:hover:text-[#D4AF37]">
                             <Eye className="w-3.5 h-3.5" />
                           </button>
                           <button
@@ -592,7 +593,7 @@ export default function OrderManagement() {
                                 openOrderSlipWindow(o, settings);
                               }
                             }}
-                            className="p-1 text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0]"
+                            className="p-1 text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158]"
                           >
                             <Printer className="w-3.5 h-3.5" />
                           </button>
@@ -832,7 +833,7 @@ function OrderEditModal({ editingOrder, setEditingOrder, customers, products, us
                   <div className="mt-0.5 ml-0.5 flex items-center gap-1.5">
                     <StockBadge product={product} qty={line.qty} t={t} />
                     {Number(product.tax_percent || 0) > 0 && (
-                      <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#0A4174] dark:text-[#4A8CD2]">
+                      <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#0B4228] dark:text-[#D4AF37]">
                         GST {product.tax_percent}%
                       </span>
                     )}
@@ -841,7 +842,7 @@ function OrderEditModal({ editingOrder, setEditingOrder, customers, products, us
               </div>
             );
           })}
-          <button type="button" onClick={() => setEditingOrder((p) => ({ ...p, lines: [...p.lines, emptyLine()] }))} className="text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline">
+          <button type="button" onClick={() => setEditingOrder((p) => ({ ...p, lines: [...p.lines, emptyLine()] }))} className="text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline">
             + {t('orders.add_item')}
           </button>
         </div>
@@ -859,7 +860,7 @@ function OrderEditModal({ editingOrder, setEditingOrder, customers, products, us
           <button
             onClick={onSave}
             disabled={!editingOrder.form.customer_id || valid.length === 0}
-            className="px-3 py-1.5 rounded-lg bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] text-xs font-bold disabled:opacity-50"
+            className="px-3 py-1.5 rounded-lg bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] text-xs font-bold disabled:opacity-50"
           >
             {t('common.save')}
           </button>

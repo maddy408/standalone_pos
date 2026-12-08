@@ -36,7 +36,7 @@ export class ErrorBoundary extends React.Component {
               this.setState({ hasError: false, error: null, errorInfo: null });
               window.location.reload();
             }}
-            className="px-4 py-2 bg-[#0A4174] text-white text-xs font-bold rounded-xl"
+            className="px-4 py-2 bg-[#0B4228] text-white text-xs font-bold rounded-xl"
           >
             Reload Page
           </button>

@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
+import { fetchWithCache } from '../utils/offlineData';
 import {
   Layers,
   Package,
@@ -57,36 +58,36 @@ export default function MasterData() {
 
     // 1. Categories
     try {
-      const { data } = await api.get('/categories', { params: catParams });
-      let list = Array.isArray(data) ? data : [];
-      if (list.length === 0 && bt) {
-        const allRes = await api.get('/categories');
-        if (Array.isArray(allRes.data) && allRes.data.length > 0) list = allRes.data;
+      const { data, offline } = await fetchWithCache('/categories', 'categories', catParams);
+      let list = data;
+      if (!offline && list.length === 0 && bt) {
+        const allRes = await fetchWithCache('/categories', 'categories');
+        if (allRes.data.length > 0) list = allRes.data;
       }
       setCategoriesList(list);
     } catch {}
 
     // 2. Brands
     try {
-      const { data } = await api.get('/lookup/brands', { params: catParams });
-      let list = Array.isArray(data) ? data : [];
-      if (list.length === 0 && bt) {
-        const allRes = await api.get('/lookup/brands');
-        if (Array.isArray(allRes.data) && allRes.data.length > 0) list = allRes.data;
+      const { data, offline } = await fetchWithCache('/lookup/brands', 'brands', catParams);
+      let list = data;
+      if (!offline && list.length === 0 && bt) {
+        const allRes = await fetchWithCache('/lookup/brands', 'brands');
+        if (allRes.data.length > 0) list = allRes.data;
       }
       setBrandsList(list);
     } catch {}
 
     // 3. Units
     try {
-      const { data } = await api.get('/lookup/units');
-      setUnitsList(Array.isArray(data) ? data : []);
+      const { data } = await fetchWithCache('/lookup/units', 'units');
+      setUnitsList(data);
     } catch {}
 
     // 4. Tax Rates
     try {
-      const { data } = await api.get('/lookup/tax-rates');
-      setTaxRatesList(Array.isArray(data) ? data : []);
+      const { data } = await fetchWithCache('/lookup/tax-rates', 'tax_rates');
+      setTaxRatesList(data);
     } catch {}
   };
 
@@ -318,7 +319,7 @@ export default function MasterData() {
       <div className="flex flex-wrap items-center gap-2 border-b border-[#DCE5EF] dark:border-[#22354B] pb-3">
         <Link
           to="/products"
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-colors bg-white dark:bg-[#121E2C] text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B]"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-colors bg-white dark:bg-[#121E2C] text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B]"
         >
           <Package className="w-4 h-4" />
           <span>All Products</span>
@@ -332,8 +333,8 @@ export default function MasterData() {
               onClick={() => handleTabChange(tItem.id)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide transition-all ${
                 active
-                  ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-sm'
-                  : 'bg-white dark:bg-[#121E2C] text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B]'
+                  ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-sm'
+                  : 'bg-white dark:bg-[#121E2C] text-[#5A6B82] dark:text-[#94A3B8] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -352,7 +353,7 @@ export default function MasterData() {
           <div className="flex items-center justify-between pb-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
             <div>
               <h3 className="font-bold text-sm flex items-center gap-2 text-[#1C2736] dark:text-[#F1F5F9]">
-                <Plus className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+                <Plus className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
                 {isEditing ? `Edit ${TABS.find((x) => x.id === tab)?.label}` : `Create New ${TABS.find((x) => x.id === tab)?.label}`}
               </h3>
               <p className="text-[11px] text-[#5A6B82] dark:text-[#94A3B8] mt-0.5">
@@ -395,7 +396,7 @@ export default function MasterData() {
                     value={categoryForm.name}
                     onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
                     placeholder="e.g. Smartphones, Furniture, Beverages"
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-medium"
                   />
                 </div>
 
@@ -406,7 +407,7 @@ export default function MasterData() {
                   <select
                     value={categoryForm.is_active}
                     onChange={(e) => setCategoryForm({ ...categoryForm, is_active: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                   >
                     <option value={1}>Active</option>
                     <option value={0}>Inactive (Deactivated)</option>
@@ -426,7 +427,7 @@ export default function MasterData() {
                     required
                     value={subCategoryForm.parent_id}
                     onChange={(e) => setSubCategoryForm({ ...subCategoryForm, parent_id: e.target.value })}
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-medium"
                   >
                     <option value="">-- Select Parent Category --</option>
                     {mainCategories.map((c) => (
@@ -446,7 +447,7 @@ export default function MasterData() {
                     value={subCategoryForm.name}
                     onChange={(e) => setSubCategoryForm({ ...subCategoryForm, name: e.target.value })}
                     placeholder="e.g. 5G Mobiles, Dining Chairs, Fresh Juices"
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-medium"
                   />
                 </div>
 
@@ -457,7 +458,7 @@ export default function MasterData() {
                   <select
                     value={subCategoryForm.is_active}
                     onChange={(e) => setSubCategoryForm({ ...subCategoryForm, is_active: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                   >
                     <option value={1}>Active</option>
                     <option value={0}>Inactive (Deactivated)</option>
@@ -478,7 +479,7 @@ export default function MasterData() {
                     value={brandForm.name}
                     onChange={(e) => setBrandForm({ ...brandForm, name: e.target.value })}
                     placeholder="e.g. Apple, Samsung, Godrej, Britannia"
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-medium"
                   />
                 </div>
 
@@ -489,7 +490,7 @@ export default function MasterData() {
                   <select
                     value={brandForm.is_active}
                     onChange={(e) => setBrandForm({ ...brandForm, is_active: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                   >
                     <option value={1}>Active</option>
                     <option value={0}>Inactive (Deactivated)</option>
@@ -510,7 +511,7 @@ export default function MasterData() {
                     value={unitForm.name}
                     onChange={(e) => setUnitForm({ ...unitForm, name: e.target.value })}
                     placeholder="e.g. Piece, Box, Kilogram"
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -522,7 +523,7 @@ export default function MasterData() {
                     value={unitForm.short_code}
                     onChange={(e) => setUnitForm({ ...unitForm, short_code: e.target.value })}
                     placeholder="e.g. pcs, box, kg"
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-mono"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-mono"
                   />
                 </div>
               </>
@@ -540,7 +541,7 @@ export default function MasterData() {
                     value={taxForm.name}
                     onChange={(e) => setTaxForm({ ...taxForm, name: e.target.value })}
                     placeholder="e.g. GST 18%, Exempt"
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -554,7 +555,7 @@ export default function MasterData() {
                     value={taxForm.percent}
                     onChange={(e) => setTaxForm({ ...taxForm, percent: e.target.value })}
                     placeholder="e.g. 18"
-                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+                    className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] px-3.5 py-2.5 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                   />
                 </div>
               </>
@@ -563,14 +564,14 @@ export default function MasterData() {
             <div className="pt-2 flex gap-2">
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold py-2.5 transition-colors shadow-sm text-xs"
+                className="flex-1 rounded-xl bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold py-2.5 transition-colors shadow-sm text-xs"
               >
                 {isEditing ? 'Save Changes' : `Save ${TABS.find((x) => x.id === tab)?.label}`}
               </button>
               <button
                 type="button"
                 onClick={resetForms}
-                className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] px-4 py-2.5 hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] text-[#5A6B82] font-semibold text-xs"
+                className="rounded-xl border border-[#DCE5EF] dark:border-[#22354B] px-4 py-2.5 hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] text-[#5A6B82] font-semibold text-xs"
               >
                 Reset
               </button>
@@ -586,7 +587,7 @@ export default function MasterData() {
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#1C2736] dark:text-[#F1F5F9] flex items-center gap-2">
                 <span>{TABS.find((x) => x.id === tab)?.label} List</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#0A4174] dark:text-[#4A8CD2] font-mono">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#0B4228] dark:text-[#D4AF37] font-mono">
                   {filteredRows.length}
                 </span>
               </h2>
@@ -605,7 +606,7 @@ export default function MasterData() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none font-medium"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none font-medium"
               />
             </div>
           </div>
@@ -636,7 +637,7 @@ export default function MasterData() {
                       {/* Parent Category column for subcategories */}
                       {tab === 'subcategories' && (
                         <td className="px-3.5 py-2.5">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#0A4174] dark:text-[#4A8CD2] font-semibold text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#0B4228] dark:text-[#D4AF37] font-semibold text-[11px]">
                             {parentCat ? parentCat.name : '—'}
                           </span>
                         </td>
@@ -661,7 +662,7 @@ export default function MasterData() {
                               Active
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[#5A6B82] dark:text-[#94A3B8] font-medium bg-[#E2EDF8] dark:bg-[#1A2A3D] px-2 py-0.5 rounded text-[10px]">
+                            <span className="inline-flex items-center gap-1 text-[#5A6B82] dark:text-[#94A3B8] font-medium bg-[#E6F2EB] dark:bg-[#1A2A3D] px-2 py-0.5 rounded text-[10px]">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#5A6B82]"></span>
                               Inactive
                             </span>
@@ -674,7 +675,7 @@ export default function MasterData() {
                           <button
                             onClick={() => startEdit(r)}
                             title="Edit"
-                            className="p-1.5 text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
+                            className="p-1.5 text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>

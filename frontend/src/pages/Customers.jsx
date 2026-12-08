@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
+import { fetchWithCache, submitOffline, withPendingRows } from '../utils/offlineData';
+import { newUuid, applyLocalCustomerBalanceDelta } from '../db/db';
 import {
   Users,
   Search,
@@ -43,9 +45,14 @@ export default function Customers() {
 
   const currency = settings?.currency_symbol || '₹';
 
+  const [offline, setOffline] = useState(false);
+
   const load = () => {
-    api.get('/customers')
-      .then(({ data }) => setCustomers(Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : [])))
+    fetchWithCache('/customers', 'customers', {}, (d) => (Array.isArray(d) ? d : d?.data || []))
+      .then(async ({ data, offline }) => {
+        setCustomers(await withPendingRows('customer', data));
+        setOffline(offline);
+      })
       .catch((err) => {
         console.error(err);
         setCustomers([]);
@@ -103,7 +110,8 @@ export default function Customers() {
       if (form.id) {
         await api.put(`/customers/${form.id}`, payload);
       } else {
-        await api.post('/customers', payload);
+        const uuid = newUuid();
+        await submitOffline('customer', { ...payload, uuid }, () => api.post('/customers', { ...payload, uuid }));
       }
       setForm(BLANK);
       setIsEditing(false);
@@ -131,11 +139,15 @@ export default function Customers() {
 
   const recordPayment = async () => {
     if (!paying || !payAmount) return;
+    const amount = Number(payAmount);
+    const uuid = newUuid();
+    const payload = { customer_id: paying.id, amount, payment_method_id: 1, uuid };
     try {
-      await api.post(`/customers/${paying.id}/payments`, {
-        amount: Number(payAmount),
-        payment_method_id: 1,
-      });
+      await submitOffline('customer_payment', payload, () => api.post(`/customers/${paying.id}/payments`, payload));
+      // Reflect the collection on the customer's balance immediately —
+      // the real reconciliation happens server-side once this syncs, but
+      // the cashier shouldn't have to wait for a round-trip to see it.
+      await applyLocalCustomerBalanceDelta(paying.id, -Math.min(amount, Number(paying.balance || 0)));
       setPaying(null);
       setPayAmount('');
       load();
@@ -150,14 +162,14 @@ export default function Customers() {
       <div className="lg:col-span-3 flex items-center gap-2 pb-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
         <Link
           to="/customers"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-xs"
         >
           <Users className="w-3.5 h-3.5" />
           <span>Customers</span>
         </Link>
         <Link
           to="/collections"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
         >
           <Wallet className="w-3.5 h-3.5" />
           <span>Collection</span>
@@ -168,10 +180,13 @@ export default function Customers() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#0A4174] dark:text-[#4A8CD2]" />
+              <Users className="w-5 h-5 text-[#0B4228] dark:text-[#D4AF37]" />
               {t('customers.title')}
             </h1>
             <p className="text-xs text-[#5A6B82]">Manage directory, opening balances & receivables</p>
+            {offline && (
+              <p className="text-[10px] font-semibold text-amber-600 mt-0.5">Offline — showing last synced data</p>
+            )}
           </div>
 
           <div className="relative w-full sm:w-64">
@@ -180,7 +195,7 @@ export default function Customers() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, phone..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] text-xs focus:ring-1 focus:ring-[#0A4174] focus:outline-none"
+              className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] text-xs focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
             />
           </div>
         </div>
@@ -202,7 +217,14 @@ export default function Customers() {
                 return (
                   <tr key={c.id} className="hover:bg-[#F4F7FB]/50 dark:hover:bg-[#1A2A3D]/40 transition-colors">
                     <td className="px-3.5 py-2.5 font-medium">
-                      <div>{c.name}</div>
+                      <div className="flex items-center gap-2">
+                        <span>{c.name}</span>
+                        {c._pendingSync && (
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200" title="Saved locally, will sync when online">
+                            Pending Sync
+                          </span>
+                        )}
+                      </div>
                       {c.address && <div className="text-[10px] text-[#5A6B82] dark:text-[#94A3B8] truncate max-w-xs">{c.address}</div>}
                     </td>
                     <td className="px-3.5 py-2.5 space-y-0.5">
@@ -223,29 +245,33 @@ export default function Customers() {
                       {formatCurrency(c.credit_limit || 0, currency)}
                     </td>
                     <td className="px-3.5 py-2.5 text-right font-bold">
-                      <span className={bal > 0 ? 'text-[#0A4174] dark:text-[#4A8CD2] bg-[#E2EDF8] dark:bg-[#1A2A3D] px-2 py-0.5 rounded' : 'text-[#5A6B82] dark:text-[#94A3B8]'}>
+                      <span className={bal > 0 ? 'text-[#0B4228] dark:text-[#D4AF37] bg-[#E6F2EB] dark:bg-[#1A2A3D] px-2 py-0.5 rounded' : 'text-[#5A6B82] dark:text-[#94A3B8]'}>
                         {formatCurrency(bal, currency)}
                       </span>
                     </td>
                     <td className="px-3.5 py-2.5 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          onClick={() => startEdit(c)}
-                          title="Edit Customer"
-                          className="p-1.5 text-[#0A4174] hover:text-[#062E52] dark:text-[#4A8CD2] dark:hover:text-[#6BA3E0] hover:bg-[#E2EDF8] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
-                        {bal > 0 && (
+                      {c._pendingSync ? (
+                        <span className="text-[10px] text-[#5A6B82] dark:text-[#94A3B8] italic">Syncs then editable</span>
+                      ) : (
+                        <div className="flex items-center justify-center gap-2">
                           <button
-                            onClick={() => setPaying(c)}
-                            title="Collect Payment"
-                            className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition-colors"
+                            onClick={() => startEdit(c)}
+                            title="Edit Customer"
+                            className="p-1.5 text-[#0B4228] hover:text-[#062818] dark:text-[#D4AF37] dark:hover:text-[#E5C158] hover:bg-[#E6F2EB] dark:bg-[#1A2A3D] dark:hover:bg-[#1A2A3D] rounded-lg transition-colors"
                           >
-                            <CreditCard className="w-3.5 h-3.5" />
+                            <Edit2 className="w-3.5 h-3.5" />
                           </button>
-                        )}
-                      </div>
+                          {bal > 0 && (
+                            <button
+                              onClick={() => setPaying(c)}
+                              title="Collect Payment"
+                              className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition-colors"
+                            >
+                              <CreditCard className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -266,7 +292,7 @@ export default function Customers() {
       <div className="rounded-xl bg-white dark:bg-[#121E2C] p-5 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4 self-start">
         <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
           <h2 className="font-bold text-sm flex items-center gap-2">
-            <Plus className="w-4 h-4 text-[#0A4174] dark:text-[#4A8CD2]" />
+            <Plus className="w-4 h-4 text-[#0B4228] dark:text-[#D4AF37]" />
             {isEditing ? 'Edit Customer' : t('customers.add_customer')}
           </h2>
           {isEditing && (
@@ -293,7 +319,7 @@ export default function Customers() {
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="e.g. Rahul Sharma"
               className={`w-full rounded-lg border bg-transparent px-3 py-2 focus:outline-none focus:ring-1 ${
-                errors.name ? 'border-red-500 focus:ring-red-500' : 'border-[#DCE5EF] dark:border-[#22354B] focus:ring-[#0A4174]'
+                errors.name ? 'border-red-500 focus:ring-red-500' : 'border-[#DCE5EF] dark:border-[#22354B] focus:ring-[#0B4228]'
               }`}
             />
             {errors.name && <p className="mt-1 text-[11px] text-red-500">{errors.name}</p>}
@@ -309,7 +335,7 @@ export default function Customers() {
               onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
               placeholder="e.g. 9876543210"
               className={`w-full rounded-lg border bg-transparent px-3 py-2 focus:outline-none focus:ring-1 ${
-                errors.phone ? 'border-red-500 focus:ring-red-500' : 'border-[#DCE5EF] dark:border-[#22354B] focus:ring-[#0A4174]'
+                errors.phone ? 'border-red-500 focus:ring-red-500' : 'border-[#DCE5EF] dark:border-[#22354B] focus:ring-[#0B4228]'
               }`}
             />
             {errors.phone && <p className="mt-1 text-[11px] text-red-500">{errors.phone}</p>}
@@ -325,7 +351,7 @@ export default function Customers() {
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="e.g. customer@gmail.com"
               className={`w-full rounded-lg border bg-transparent px-3 py-2 focus:outline-none focus:ring-1 ${
-                errors.email ? 'border-red-500 focus:ring-red-500' : 'border-[#DCE5EF] dark:border-[#22354B] focus:ring-[#0A4174]'
+                errors.email ? 'border-red-500 focus:ring-red-500' : 'border-[#DCE5EF] dark:border-[#22354B] focus:ring-[#0B4228]'
               }`}
             />
             {errors.email && <p className="mt-1 text-[11px] text-red-500">{errors.email}</p>}
@@ -340,7 +366,7 @@ export default function Customers() {
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               placeholder="Door No, Street, City"
-              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+              className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
             />
           </div>
 
@@ -359,7 +385,7 @@ export default function Customers() {
                   setForm({ ...form, opening_balance: val === '' ? '' : val.replace(/^0+(?=\d)/, '') });
                 }}
                 placeholder="0"
-                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
               />
             </div>
 
@@ -377,7 +403,7 @@ export default function Customers() {
                   setForm({ ...form, credit_limit: val === '' ? '' : val.replace(/^0+(?=\d)/, '') });
                 }}
                 placeholder="0"
-                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+                className="w-full rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
               />
             </div>
           </div>
@@ -385,7 +411,7 @@ export default function Customers() {
           <div className="pt-2 flex gap-2">
             <button
               type="submit"
-              className="flex-1 rounded-lg bg-[#0A4174] hover:bg-[#062E52] dark:bg-[#4A8CD2] dark:hover:bg-[#6BA3E0] text-white dark:text-[#0B131E] font-bold py-2 transition-colors shadow-sm"
+              className="flex-1 rounded-lg bg-[#0B4228] hover:bg-[#062818] dark:bg-[#D4AF37] dark:hover:bg-[#E5C158] text-white dark:text-[#0B131E] font-bold py-2 transition-colors shadow-sm"
             >
               {isEditing ? 'Update Customer' : t('common.save')}
             </button>
@@ -396,7 +422,7 @@ export default function Customers() {
                 setIsEditing(false);
                 setErrors({});
               }}
-              className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] px-4 py-2 hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+              className="rounded-lg border border-[#DCE5EF] dark:border-[#22354B] px-4 py-2 hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
             >
               Reset
             </button>
@@ -413,7 +439,7 @@ export default function Customers() {
               Collect Payment — {paying.name}
             </h3>
             <p className="text-xs text-[#5A6B82] mb-3">
-              Outstanding Due: <span className="font-bold text-[#0A4174] dark:text-[#4A8CD2]">{formatCurrency(paying.balance, currency)}</span>
+              Outstanding Due: <span className="font-bold text-[#0B4228] dark:text-[#D4AF37]">{formatCurrency(paying.balance, currency)}</span>
             </p>
             <input
               type="number"
@@ -431,7 +457,7 @@ export default function Customers() {
               </button>
               <button
                 onClick={() => setPaying(null)}
-                className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] py-2 hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D]"
+                className="flex-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] py-2 hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D]"
               >
                 Cancel
               </button>

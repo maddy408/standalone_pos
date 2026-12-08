@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
+import { fetchWithCache, submitOffline } from '../utils/offlineData';
+import { newUuid, applyLocalCustomerBalanceDelta } from '../db/db';
 import {
   Users,
   Wallet,
@@ -49,12 +51,15 @@ export default function Collection() {
   const [historySearch, setHistorySearch] = useState('');
   const [printPayment, setPrintPayment] = useState(null);
 
+  const [offline, setOffline] = useState(false);
+
   // Load customers with balance
   const loadCustomers = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get('/customers');
-      setCustomers(Array.isArray(data) ? data : []);
+      const { data, offline } = await fetchWithCache('/customers', 'customers');
+      setCustomers(data);
+      setOffline(offline);
     } catch (err) {
       console.error(err);
     } finally {
@@ -66,8 +71,8 @@ export default function Collection() {
   const loadPaymentsHistory = async () => {
     setHistoryLoading(true);
     try {
-      const { data } = await api.get('/customer-payments');
-      setPaymentsHistory(Array.isArray(data) ? data : []);
+      const { data } = await fetchWithCache('/customer-payments', 'customer_payments');
+      setPaymentsHistory(data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -157,17 +162,29 @@ export default function Collection() {
     setSuccess('');
 
     try {
+      const uuid = newUuid();
       const payload = {
+        customer_id: selectedCustomer.id,
         amount: payAmt,
         invoice_id: collectionType === 'invoice' && selectedInvoiceId ? Number(selectedInvoiceId) : null,
         payment_method_id: 1, // Cash by default
         notes: notes.trim() || `Credit Collection (${collectionType === 'invoice' ? 'Invoice-specific' : 'Total Balance'})`,
+        uuid,
       };
 
-      const res = await api.post(`/customers/${selectedCustomer.id}/payments`, payload);
-      
-      const extraCredited = res.data?.extra_income_credited || 0;
-      if (extraCredited > 0) {
+      const { data: result, offline: wentOffline } = await submitOffline(
+        'customer_payment',
+        payload,
+        () => api.post(`/customers/${selectedCustomer.id}/payments`, payload)
+      );
+
+      const reduceBy = Math.min(payAmt, Number(selectedCustomer.balance || 0));
+      await applyLocalCustomerBalanceDelta(selectedCustomer.id, -reduceBy);
+
+      const extraCredited = result?.extra_income_credited || 0;
+      if (wentOffline) {
+        setSuccess(`Payment of ${formatCurrency(payAmt, currency)} saved offline — will sync when back online.`);
+      } else if (extraCredited > 0) {
         setSuccess(`Payment of ${formatCurrency(payAmt, currency)} recorded successfully! Extra amount ${formatCurrency(extraCredited, currency)} automatically credited to Profit/Other Income.`);
       } else {
         setSuccess(`Payment of ${formatCurrency(payAmt, currency)} collected and deducted from customer debt!`);
@@ -175,15 +192,20 @@ export default function Collection() {
 
       setAmount('');
       setNotes('');
-      // Reload customers and history
+      // Reload customers and history (cache-backed, so this still works offline)
       await loadCustomers();
       await loadPaymentsHistory();
-      // Re-fetch selected customer's updated data
-      const updatedCustRes = await api.get(`/customers/${selectedCustomer.id}`);
-      if (updatedCustRes.data) {
-        setSelectedCustomer(updatedCustRes.data);
+      // Re-fetch selected customer's updated data when reachable; otherwise
+      // keep going with the locally-adjusted balance already applied above.
+      try {
+        const updatedCustRes = await api.get(`/customers/${selectedCustomer.id}`);
+        if (updatedCustRes.data) {
+          setSelectedCustomer(updatedCustRes.data);
+          handleSelectCustomer(updatedCustRes.data);
+        }
+      } catch (refreshErr) {
+        if (refreshErr.response) throw refreshErr;
       }
-      handleSelectCustomer(updatedCustRes.data || selectedCustomer);
     } catch (err) {
       setError(err.response?.data?.error || 'Payment recording failed');
     } finally {
@@ -198,19 +220,19 @@ export default function Collection() {
         <div className="flex items-center gap-2">
           <Link
             to="/customers"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
           >
             <Users className="w-3.5 h-3.5" />
             <span>Customers</span>
           </Link>
-          <div className="inline-flex p-1 rounded-2xl bg-[#E2EDF8]/60 dark:bg-[#1A2A3D]/60 border border-white/60">
+          <div className="inline-flex p-1 rounded-2xl bg-[#E6F2EB]/60 dark:bg-[#1A2A3D]/60 border border-white/60">
             <button
               type="button"
               onClick={() => setActiveTab('new')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === 'new'
-                  ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-sm'
-                  : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2]'
+                  ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-sm'
+                  : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37]'
               }`}
             >
               <Wallet className="w-3.5 h-3.5" />
@@ -224,8 +246,8 @@ export default function Collection() {
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === 'history'
-                  ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E] shadow-sm'
-                  : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0A4174] dark:hover:text-[#4A8CD2]'
+                  ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-sm'
+                  : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37]'
               }`}
             >
               <History className="w-3.5 h-3.5" />
@@ -282,7 +304,7 @@ export default function Collection() {
                   placeholder="Search customer by name or phone..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
                 />
               </div>
 
@@ -305,7 +327,7 @@ export default function Collection() {
                         onClick={() => handleSelectCustomer(cust)}
                         className={`w-full p-3 rounded-2xl text-left transition-all flex items-center justify-between border ${
                           isSelected
-                            ? 'bg-[#0A4174] text-white border-[#0A4174] shadow-md'
+                            ? 'bg-[#0B4228] text-white border-[#0B4228] shadow-md'
                             : 'bg-white/60 dark:bg-[#121E2C]/60 hover:bg-white dark:hover:bg-[#1A2A3D] border-white/80 dark:border-white/10'
                         }`}
                       >
@@ -349,7 +371,7 @@ export default function Collection() {
                   {/* Selected Customer Header Info */}
                   <div className="p-4 rounded-2xl bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-950/30 dark:to-blue-950/30 border border-sky-100 dark:border-sky-900/30 flex items-center justify-between">
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#0A4174] dark:text-[#4A8CD2]">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#0B4228] dark:text-[#D4AF37]">
                         Receiving Payment From
                       </div>
                       <div className="text-base font-black text-[#1C2736] dark:text-[#F1F5F9]">
@@ -398,7 +420,7 @@ export default function Collection() {
                         }}
                         className={`p-3 rounded-2xl text-left border transition-all ${
                           collectionType === 'total'
-                            ? 'bg-[#0A4174] text-white border-[#0A4174] shadow-sm'
+                            ? 'bg-[#0B4228] text-white border-[#0B4228] shadow-sm'
                             : 'bg-white/70 dark:bg-[#121E2C]/70 border-[#DCE5EF] text-[#1C2736] dark:text-[#F1F5F9]'
                         }`}
                       >
@@ -416,7 +438,7 @@ export default function Collection() {
                         onClick={() => setCollectionType('invoice')}
                         className={`p-3 rounded-2xl text-left border transition-all ${
                           collectionType === 'invoice'
-                            ? 'bg-[#0A4174] text-white border-[#0A4174] shadow-sm'
+                            ? 'bg-[#0B4228] text-white border-[#0B4228] shadow-sm'
                             : 'bg-white/70 dark:bg-[#121E2C]/70 border-[#DCE5EF] text-[#1C2736] dark:text-[#F1F5F9]'
                         }`}
                       >
@@ -453,7 +475,7 @@ export default function Collection() {
                               }}
                               className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between text-xs transition-all ${
                                 selectedInvoiceId === String(inv.id)
-                                  ? 'border-[#0A4174] bg-[#E2EDF8] dark:bg-[#1A2A3D] font-bold text-[#0A4174]'
+                                  ? 'border-[#0B4228] bg-[#E6F2EB] dark:bg-[#1A2A3D] font-bold text-[#0B4228]'
                                   : 'border-[#DCE5EF] bg-white/50 hover:bg-white text-[#1C2736]'
                               }`}
                             >
@@ -521,7 +543,7 @@ export default function Collection() {
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="e.g. Cash received, GPay Ref #123456, Paid by relative..."
-                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white/80 dark:bg-[#0B131E] px-3.5 py-2.5 text-xs focus:ring-1 focus:ring-[#0A4174]"
+                        className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white/80 dark:bg-[#0B131E] px-3.5 py-2.5 text-xs focus:ring-1 focus:ring-[#0B4228]"
                       />
                     </div>
 
@@ -582,7 +604,7 @@ export default function Collection() {
                   placeholder="Search receipt, customer, notes..."
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] focus:outline-none focus:ring-1 focus:ring-[#0A4174]"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] focus:outline-none focus:ring-1 focus:ring-[#0B4228]"
                 />
               </div>
             </div>
@@ -618,7 +640,7 @@ export default function Collection() {
                   ) : (
                     filteredHistory.map((item) => (
                       <tr key={item.id} className="hover:bg-sky-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                        <td className="py-3 px-3 font-mono font-bold text-[#0A4174] dark:text-[#4A8CD2]">
+                        <td className="py-3 px-3 font-mono font-bold text-[#0B4228] dark:text-[#D4AF37]">
                           #{item.id}
                         </td>
                         <td className="py-3 px-3 text-[#5A6B82] dark:text-[#94A3B8]">
@@ -633,7 +655,7 @@ export default function Collection() {
                           )}
                         </td>
                         <td className="py-3 px-3">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E2EDF8] dark:bg-[#1A2A3D] text-[#0A4174] dark:text-[#4A8CD2]">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F2EB] dark:bg-[#1A2A3D] text-[#0B4228] dark:text-[#D4AF37]">
                             {item.payment_method_name || 'Cash'}
                           </span>
                         </td>
@@ -656,7 +678,7 @@ export default function Collection() {
                           <button
                             type="button"
                             onClick={() => setPrintPayment(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B] text-[#0A4174] dark:text-[#4A8CD2] hover:bg-[#0A4174] hover:text-white dark:hover:bg-[#4A8CD2] dark:hover:text-[#0B131E] font-bold text-xs shadow-xs transition-all"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#1A2A3D] border border-[#DCE5EF] dark:border-[#22354B] text-[#0B4228] dark:text-[#D4AF37] hover:bg-[#0B4228] hover:text-white dark:hover:bg-[#D4AF37] dark:hover:text-[#0B131E] font-bold text-xs shadow-xs transition-all"
                           >
                             <Printer className="w-3.5 h-3.5" />
                             <span>Print Receipt</span>
@@ -688,7 +710,7 @@ export default function Collection() {
               <div className="text-center space-y-1">
                 <h3 className="font-black text-base uppercase tracking-wider">{settings.company_name || 'UNIVERSAL POS'}</h3>
                 <div className="text-[10px] text-slate-500">{settings.company_address || 'Store Location'}</div>
-                <div className="text-[11px] font-bold text-[#0A4174] border-y border-dashed border-slate-300 py-1 my-2">
+                <div className="text-[11px] font-bold text-[#0B4228] border-y border-dashed border-slate-300 py-1 my-2">
                   CREDIT COLLECTION PAYMENT RECEIPT
                 </div>
               </div>

@@ -5,6 +5,8 @@ import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
 import { useAuth } from '../hooks/useAuth';
 import { formatCurrency } from '../utils/currency';
+import { fetchWithCache } from '../utils/offlineData';
+import { cacheMeta, getCachedMeta } from '../db/db';
 import {
   TrendingUp,
   TrendingDown,
@@ -50,18 +52,27 @@ export default function Dashboard() {
   const [customerPayments, setCustomerPayments] = useState([]);
   const [dateFilter, setDateFilter] = useState('all_time');
 
+  const [offline, setOffline] = useState(false);
+
   useEffect(() => {
-    api.get('/dashboard/summary').then(({ data }) => setSummary(data)).catch(() => {});
-    api.get('/invoices', { params: { limit: 500 } }).then(({ data }) => {
-      const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
-      setInvoices(list);
-    }).catch(() => {});
-    api.get('/products').then(({ data }) => setProducts(Array.isArray(data) ? data : [])).catch(() => {});
-    api.get('/categories').then(({ data }) => setCategories(Array.isArray(data) ? data : [])).catch(() => {});
-    api.get('/customers').then(({ data }) => setCustomers(Array.isArray(data) ? data : [])).catch(() => {});
-    api.get('/customer-payments').then(({ data }) => setCustomerPayments(Array.isArray(data) ? data : [])).catch(() => {});
-    api.get('/expenses').then(({ data }) => setExpenses(Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []))).catch(() => {});
-    api.get('/income').then(({ data }) => setIncome(Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []))).catch(() => {});
+    // Summary has no natural "id" per row, so it's cached as a single blob
+    // rather than through the generic per-entity list cache.
+    api.get('/dashboard/summary').then(({ data }) => {
+      setSummary(data);
+      cacheMeta('dashboard_summary', data);
+    }).catch((err) => {
+      if (err.response) return;
+      setOffline(true);
+      getCachedMeta('dashboard_summary').then((cached) => cached && setSummary(cached));
+    });
+    fetchWithCache('/invoices', 'invoices', { limit: 500 }, (d) => (Array.isArray(d) ? d : d?.data || []))
+      .then(({ data }) => setInvoices(data)).catch(() => {});
+    fetchWithCache('/products', 'products').then(({ data }) => setProducts(data)).catch(() => {});
+    fetchWithCache('/categories', 'categories').then(({ data }) => setCategories(data)).catch(() => {});
+    fetchWithCache('/customers', 'customers').then(({ data }) => setCustomers(data)).catch(() => {});
+    fetchWithCache('/customer-payments', 'customer_payments').then(({ data }) => setCustomerPayments(data)).catch(() => {});
+    fetchWithCache('/expenses', 'expenses', {}, (d) => (Array.isArray(d) ? d : d?.data || [])).then(({ data }) => setExpenses(data)).catch(() => {});
+    fetchWithCache('/income', 'income', {}, (d) => (Array.isArray(d) ? d : d?.data || [])).then(({ data }) => setIncome(data)).catch(() => {});
   }, []);
 
   // Filter items by selected dateFilter
@@ -889,7 +900,7 @@ export default function Dashboard() {
               </div>
               <h2 className="text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">{t('nav.top_products')}</h2>
             </div>
-            <Link to="/products" className="text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline flex items-center gap-0.5">
+            <Link to="/products" className="text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline flex items-center gap-0.5">
               <span>{t('nav.view_all')}</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
@@ -903,7 +914,7 @@ export default function Dashboard() {
                   className="p-2.5 rounded-2xl bg-white/70 dark:bg-[#121E2C]/70 border border-[#DCE5EF]/60 flex items-center justify-between hover:bg-white transition-all shadow-xs"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-[#0A4174]/10 dark:bg-[#4A8CD2]/20 text-[#0A4174] dark:text-[#4A8CD2] flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-[#0B4228]/10 dark:bg-[#D4AF37]/20 text-[#0B4228] dark:text-[#D4AF37] flex items-center justify-center font-bold text-xs flex-shrink-0">
                       #{idx + 1}
                     </div>
                     <div className="min-w-0">
@@ -942,7 +953,7 @@ export default function Dashboard() {
               </div>
               <h2 className="text-sm font-bold text-[#1C2736] dark:text-[#F1F5F9]">{t('nav.recent_activity')}</h2>
             </div>
-            <Link to="/invoices" className="text-xs font-bold text-[#0A4174] dark:text-[#4A8CD2] hover:underline flex items-center gap-0.5">
+            <Link to="/invoices" className="text-xs font-bold text-[#0B4228] dark:text-[#D4AF37] hover:underline flex items-center gap-0.5">
               <span>{t('nav.view_all')}</span>
               <ArrowRight className="w-3 h-3" />
             </Link>

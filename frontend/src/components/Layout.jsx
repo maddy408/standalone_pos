@@ -118,7 +118,7 @@ export default function Layout() {
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
-            className="md:hidden w-8 h-8 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white/80 dark:bg-[#121E2C]/80 text-[#0A4174] dark:text-[#4A8CD2] flex items-center justify-center active:scale-95 shadow-2xs"
+            className="md:hidden w-8 h-8 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white/80 dark:bg-[#121E2C]/80 text-[#0B4228] dark:text-[#D4AF37] flex items-center justify-center active:scale-95 shadow-2xs"
             aria-label="Open Navigation Menu"
           >
             <Menu className="w-4 h-4" />
@@ -151,9 +151,9 @@ export default function Layout() {
                 </span>
               )}
               {settings?.company_name && (
-                <span className="text-[8px] text-[#0A4174] dark:text-[#4A8CD2]">•</span>
+                <span className="text-[8px] text-[#0B4228] dark:text-[#D4AF37]">•</span>
               )}
-              <span className="text-[10px] text-[#0A4174] dark:text-[#4A8CD2] capitalize font-bold tracking-wide">
+              <span className="text-[10px] text-[#0B4228] dark:text-[#D4AF37] capitalize font-bold tracking-wide">
                 {user?.role || 'admin'}
               </span>
             </div>
@@ -177,13 +177,13 @@ export default function Layout() {
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
-              className="w-8 h-8 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white/70 dark:bg-[#121E2C]/70 text-[#0A4174] dark:text-[#4A8CD2] hover:bg-[#E2EDF8] dark:hover:bg-[#1A2A3D] flex items-center justify-center transition-all shadow-2xs"
+              className="w-8 h-8 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white/70 dark:bg-[#121E2C]/70 text-[#0B4228] dark:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] flex items-center justify-center transition-all shadow-2xs"
               title="Toggle Light/Dark Theme"
             >
               {theme === 'dark' ? (
-                <Sun className="w-3.5 h-3.5 text-[#4A8CD2]" />
+                <Sun className="w-3.5 h-3.5 text-[#D4AF37]" />
               ) : (
-                <Moon className="w-3.5 h-3.5 text-[#0A4174]" />
+                <Moon className="w-3.5 h-3.5 text-[#0B4228]" />
               )}
             </button>
 
@@ -312,7 +312,7 @@ export default function Layout() {
         <NavLink to="/" end className={bottomTabClass}>
           {({ isActive }) => (
             <>
-              <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E]' : ''}`}>
+              <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]' : ''}`}>
                 <LayoutDashboard className="w-4 h-4" />
               </div>
               <span className="leading-none">{t('nav.dashboard')}</span>
@@ -324,7 +324,7 @@ export default function Layout() {
           <NavLink to="/pos" className={bottomTabClass}>
             {({ isActive }) => (
               <>
-                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E]' : ''}`}>
+                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]' : ''}`}>
                   <ShoppingCart className="w-4 h-4" />
                 </div>
                 <span className="leading-none">{t('nav.pos')}</span>
@@ -337,7 +337,7 @@ export default function Layout() {
           <NavLink to="/invoices" className={bottomTabClass}>
             {({ isActive }) => (
               <>
-                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E]' : ''}`}>
+                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]' : ''}`}>
                   <FileText className="w-4 h-4" />
                 </div>
                 <span className="leading-none">{t('nav.invoices')}</span>
@@ -350,7 +350,7 @@ export default function Layout() {
           <NavLink to="/products" className={bottomTabClass}>
             {({ isActive }) => (
               <>
-                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0A4174] text-white dark:bg-[#4A8CD2] dark:text-[#0B131E]' : ''}`}>
+                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]' : ''}`}>
                   <Package className="w-4 h-4" />
                 </div>
                 <span className="leading-none">{t('nav.products')}</span>
@@ -388,7 +388,7 @@ export default function Layout() {
             {/* Drawer Header */}
             <div className="p-4 border-b border-[#DCE5EF] dark:border-[#22354B] flex items-center justify-between bg-[#F4F7FB]/70 dark:bg-[#121E2C]/70">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#0A4174] dark:bg-[#4A8CD2] text-white dark:text-[#0B131E] flex items-center justify-center font-black text-sm shadow-md">
+                <div className="w-9 h-9 rounded-xl bg-[#0B4228] dark:bg-[#D4AF37] text-white dark:text-[#0B131E] flex items-center justify-center font-black text-sm shadow-md">
                   UP
                 </div>
                 <div>

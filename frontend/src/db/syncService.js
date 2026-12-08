@@ -1,15 +1,46 @@
 import api from '../config/api';
 import {
   getPendingOutboxItems,
+  getAllOutboxItems,
   markOutboxApplied,
   markOutboxFailed,
   cacheProducts,
   cacheCustomers,
+  cacheList,
   cacheSettings,
+  deleteCachedItem,
+  putCachedItem,
   getLastSyncTime,
   setLastSyncTime,
   countPendingOutbox,
 } from './db';
+
+// Which cache store each outbox record's reconciled server copy belongs in,
+// so a client-side temporary id (Date.now(), etc.) gets replaced by the
+// server's real id as soon as the create actually syncs — never leave a
+// record addressable only by an id the server has never heard of.
+const RECONCILE_STORE_BY_TYPE = {
+  customer: 'customers',
+  supplier: 'suppliers',
+  product: 'products',
+  purchase: 'purchases',
+  invoice: 'invoices',
+  expense: 'expenses',
+  income: 'income',
+  order: 'orders',
+  van_order: 'van_orders',
+  day_return: 'day_returns',
+};
+
+async function reconcileLocalId(item, serverData) {
+  const storeName = RECONCILE_STORE_BY_TYPE[item.type];
+  if (!storeName || !serverData || typeof serverData !== 'object' || serverData.id == null) return;
+  const localId = item.payload?.id;
+  if (localId != null && localId !== serverData.id) {
+    await deleteCachedItem(storeName, localId);
+  }
+  await putCachedItem(storeName, serverData);
+}
 
 const listeners = new Set();
 let state = {
@@ -17,6 +48,7 @@ let state = {
   syncing: false,
   lastSyncAt: null,
   pendingCount: 0,
+  failedCount: 0,
   lastError: null,
 };
 
@@ -32,6 +64,8 @@ export function subscribeSyncStatus(fn) {
 
 async function refreshPendingCount() {
   state.pendingCount = await countPendingOutbox();
+  const all = await getAllOutboxItems();
+  state.failedCount = all.filter((i) => i.status === 'failed').length;
   notify();
 }
 
@@ -46,6 +80,8 @@ async function pushOutbox() {
     const { data } = await api.post('/sync/push', { operations });
     for (const result of data.results) {
       if (result.status === 'applied') {
+        const original = items.find((i) => i.client_id === result.client_id);
+        if (original) await reconcileLocalId(original, result.data);
         await markOutboxApplied(result.client_id);
       } else {
         await markOutboxFailed(result.client_id, result.error || 'Sync failed');
@@ -60,12 +96,19 @@ async function pushOutbox() {
   }
 }
 
-/** Pulls product/customer/settings deltas created since the last successful sync. */
+/** Pulls product/customer/supplier/master-data/settings deltas since the last successful sync. */
 async function pullDeltas() {
   const since = (await getLastSyncTime()) || '1970-01-01T00:00:00Z';
   const { data } = await api.get('/sync/pull', { params: { since } });
   if (data.products?.length) await cacheProducts(data.products);
   if (data.customers?.length) await cacheCustomers(data.customers);
+  if (data.suppliers?.length) await cacheList('suppliers', data.suppliers);
+  if (data.categories?.length) await cacheList('categories', data.categories);
+  if (data.brands?.length) await cacheList('brands', data.brands);
+  if (data.units?.length) await cacheList('units', data.units);
+  if (data.tax_rates?.length) await cacheList('tax_rates', data.tax_rates);
+  if (data.payment_methods?.length) await cacheList('payment_methods', data.payment_methods);
+  if (data.vehicles?.length) await cacheList('vehicles', data.vehicles);
   if (data.settings) await cacheSettings(data.settings);
   await setLastSyncTime(data.server_time);
   state.lastSyncAt = data.server_time;

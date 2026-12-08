@@ -46,11 +46,11 @@ export default function InvoicePrint() {
         <hr className="my-3 border-dashed border-[#DCE5EF]" />
         <div className="flex justify-between font-black text-base pt-1">
           <span>{t('pos.grand_total')}</span>
-          <span className="text-[#0A4174]">{formatCurrency(invoice.grand_total, currency)}</span>
+          <span className="text-[#0B4228]">{formatCurrency(invoice.grand_total, currency)}</span>
         </div>
         <button
           onClick={() => window.print()}
-          className="mt-6 w-full rounded-xl bg-[#0A4174] hover:bg-[#062E52] py-2.5 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-colors print:hidden"
+          className="mt-6 w-full rounded-xl bg-[#0B4228] hover:bg-[#062818] py-2.5 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-colors print:hidden"
         >
           <Printer className="w-4 h-4" />
           <span>{t('common.print')}</span>
