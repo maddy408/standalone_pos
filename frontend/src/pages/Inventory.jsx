@@ -7,6 +7,7 @@ import { fetchWithCache } from '../utils/offlineData';
 import { useAuth } from '../hooks/useAuth';
 import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
+import BarcodeLabelPrint from '../components/BarcodeLabelPrint';
 import {
   Boxes,
   AlertTriangle,
@@ -52,6 +53,7 @@ export default function Inventory() {
   const [sellingPrice, setSellingPrice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [batchProductModal, setBatchProductModal] = useState(null);
+  const [activeTab, setActiveTab] = useState('stock'); // 'stock' | 'barcode'
 
   const currency = settings?.currency_symbol || '₹';
 
@@ -194,8 +196,36 @@ export default function Inventory() {
             Real-time stock ledger, inventory valuation & manual adjustments
           </p>
         </div>
+        <div className="flex items-center gap-2 bg-[#F4F7FB] dark:bg-[#121E2C] p-1 rounded-xl border border-[#DCE5EF] dark:border-[#22354B]">
+          <button
+            type="button"
+            onClick={() => setActiveTab('stock')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              activeTab === 'stock'
+                ? 'bg-[#0B4228] text-[#F5E18E] shadow-sm dark:bg-[#D4AF37] dark:text-[#062115]'
+                : 'text-[#5A6B82] hover:text-[#1C2736] dark:text-[#94A3B8]'
+            }`}
+          >
+            Stock Adjustment
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('barcode')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              activeTab === 'barcode'
+                ? 'bg-[#0B4228] text-[#F5E18E] shadow-sm dark:bg-[#D4AF37] dark:text-[#062115]'
+                : 'text-[#5A6B82] hover:text-[#1C2736] dark:text-[#94A3B8]'
+            }`}
+          >
+            Barcode Label Print
+          </button>
+        </div>
       </div>
 
+      {activeTab === 'barcode' ? (
+        <BarcodeLabelPrint products={products} companyName={settings?.company_name || 'UMAR FURNITURE'} />
+      ) : (
+      <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Low Stock Alerts + Products Available to Adjust */}
         <div className="space-y-6">
@@ -741,6 +771,8 @@ export default function Inventory() {
             </div>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );
