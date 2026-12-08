@@ -41,8 +41,7 @@ export default function Login() {
     <div
       className="flex min-h-screen items-center justify-center p-4 font-sans bg-cover bg-center relative"
       style={{
-        backgroundImage:
-          "url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1920&q=80')",
+        backgroundImage: "url('/login-furniture-bg.jpg')",
       }}
     >
       <div className="absolute inset-0 bg-[#1B120E]/45 backdrop-blur-[2px]" />

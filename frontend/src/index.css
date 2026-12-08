@@ -65,15 +65,38 @@ body,
   background-attachment: fixed !important;
 }
 
-/* Luxury Cream White Cards with 3px Wooden Brown Border */
+/* Luxury Cream White Cards with Rich Polished Teak Wood Frame */
 .water-glass-card {
   position: relative !important;
-  background: #FFFBF2 !important;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FFF8EC 100%) !important;
   border-radius: 24px !important;
-  border: 3px solid #5D4037 !important;
-  box-shadow: 0 10px 28px -6px rgba(62, 39, 35, 0.14), 0 4px 10px -2px rgba(93, 64, 55, 0.08) !important;
+  border: 3.5px solid #5D4037 !important;
+  box-shadow:
+    0 12px 28px -6px rgba(62, 39, 35, 0.18),
+    0 0 0 1px rgba(212, 175, 55, 0.35) inset,
+    0 2px 6px rgba(62, 39, 35, 0.10) inset !important;
   overflow: hidden !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wood-texture-header {
+  background-color: #3E2723 !important;
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    repeating-linear-gradient(
+      88deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 3px,
+      transparent 3px,
+      transparent 18px
+    ),
+    linear-gradient(90deg, #2D1B18 0%, #4E342E 45%, #3E2723 75%, #5D4037 100%) !important;
 }
 
 .water-glass-card:hover {

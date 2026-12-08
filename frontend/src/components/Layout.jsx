@@ -111,7 +111,7 @@ export default function Layout() {
   return (
     <div className="flex flex-col h-screen text-[#1C2736] dark:text-[#F1F5F9] overflow-hidden font-sans">
       {/* First Row – Dark Walnut Wood Texture Header */}
-      <header className="h-14 bg-gradient-to-r from-[#3E2723] via-[#4E342E] to-[#5D4037] text-[#E8C874] border-b border-[#D4AF37]/40 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2.5 w-full flex-shrink-0 z-30 pt-safe shadow-md">
+      <header className="h-14 wood-texture-header text-[#E8C874] border-b-2 border-[#D4AF37]/50 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2.5 w-full flex-shrink-0 z-30 pt-safe shadow-lg">
         {/* Left: Mobile Hamburger + Brand / Logo + Sync Status */}
         <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
           {/* Mobile Drawer Trigger Hamburger Button */}
