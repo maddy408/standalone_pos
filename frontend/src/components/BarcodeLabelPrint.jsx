@@ -144,7 +144,7 @@ export default function BarcodeLabelPrint({ products = [], companyName = 'UMAR F
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24 md:pb-6">
       {/* Top Header Card */}
       <div className="rounded-2xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#121E2C] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
