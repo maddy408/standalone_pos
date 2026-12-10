@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
+import WhatsAppBroadcast from '../components/WhatsAppBroadcast';
 import { formatCurrency } from '../utils/currency';
 import { fetchWithCache, submitOffline, withPendingRows } from '../utils/offlineData';
 import { newUuid, applyLocalCustomerBalanceDelta } from '../db/db';
@@ -37,6 +38,7 @@ export default function Customers() {
   const { settings } = useSettings();
   const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState('');
+  const [showBroadcast, setShowBroadcast] = useState(false);
   const [form, setForm] = useState(BLANK);
   const [isEditing, setIsEditing] = useState(false);
   const [paying, setPaying] = useState(null);
@@ -162,7 +164,12 @@ export default function Customers() {
       <div className="lg:col-span-3 flex items-center gap-2 pb-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
         <Link
           to="/customers"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-xs"
+          onClick={() => setShowBroadcast(false)}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs ${
+            !showBroadcast
+              ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]'
+              : 'text-[#5A6B82] hover:bg-[#E6F2EB]'
+          }`}
         >
           <Users className="w-3.5 h-3.5" />
           <span>Customers</span>
@@ -174,7 +181,24 @@ export default function Customers() {
           <Wallet className="w-3.5 h-3.5" />
           <span>Collection</span>
         </Link>
+        <button
+          type="button"
+          onClick={() => setShowBroadcast(true)}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            showBroadcast
+              ? 'bg-[#25D366] text-white shadow-xs'
+              : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] hover:bg-[#E6F2EB]'
+          }`}
+        >
+          <span>WhatsApp Broadcast</span>
+        </button>
       </div>
+      {showBroadcast ? (
+        <div className="lg:col-span-3">
+          <WhatsAppBroadcast customers={customers} />
+        </div>
+      ) : (
+      <>
       {/* Customer List Section */}
       <div className="lg:col-span-2 space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -464,6 +488,8 @@ export default function Customers() {
             </div>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

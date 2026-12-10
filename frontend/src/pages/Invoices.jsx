@@ -257,6 +257,15 @@ export default function Invoices() {
               >
                 Print
               </button>
+              <button
+                onClick={() => {
+                  const msg = `*UMAR FURNITURE MANUFACTURING*\nInvoice: *${inv.invoice_no}*\nDate: ${new Date(inv.created_at).toLocaleString()}\nCustomer: ${inv.customer_name || 'Walk-in'}\n*Grand Total: ${formatCurrency(inv.grand_total, currency)}*\nThank you for shopping!`;
+                  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                }}
+                className="px-3 py-1 rounded-lg bg-[#25D366] text-white text-[11px] font-bold"
+              >
+                WhatsApp
+              </button>
             </div>
           </div>
         ))}

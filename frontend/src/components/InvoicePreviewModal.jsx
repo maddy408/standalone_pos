@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../utils/currency';
-import { Printer, Share2, X, Check, Copy } from 'lucide-react';
+import { Printer, Share2, X, Check, Copy, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 
 /**
@@ -258,9 +258,9 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
           </div>
         </div>
 
-        {/* Action Buttons: Print, Share, Close */}
+        {/* Action Buttons: Print, WhatsApp, Share, Close */}
         <div className="space-y-2 pt-1">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {/* Print Button */}
             <button
               type="button"
@@ -269,6 +269,24 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
             >
               <Printer className="w-4 h-4" />
               <span>{t('common.print')}</span>
+            </button>
+
+            {/* WhatsApp Share Button */}
+            <button
+              type="button"
+              onClick={() => {
+                const itemsText = (invoice.items || [])
+                  .map((it) => `• ${it.product_name_snapshot || it.product_name} x ${it.qty} = ${formatCurrency(it.line_total || it.unit_price * it.qty, currency)}`)
+                  .join('\n');
+                const msg = `*${settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}*\nInvoice: *${invoice.invoice_no}*\nDate: ${new Date(invoice.created_at || Date.now()).toLocaleString()}\nCustomer: ${invoice.customer_name || 'Walk-in'}\n\n${itemsText}\n\n*Grand Total: ${formatCurrency(invoice.grand_total, currency)}*\n3 Years Warranty • Thank you for shopping!`;
+                const phone = (invoice.customer_phone || '').replace(/\D/g, '');
+                const url = phone ? `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+                window.open(url, '_blank');
+              }}
+              className="py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>WhatsApp</span>
             </button>
 
             {/* Share Button */}
