@@ -80,6 +80,10 @@ export default function POS() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [highlightedIdx, setHighlightedIdx] = useState(0);
+
+  useEffect(() => {
+    document.querySelector('[data-search-highlighted="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [highlightedIdx]);
   const [cart, setCart] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
@@ -1117,6 +1121,7 @@ export default function POS() {
                     <button
                       key={p.id}
                       type="button"
+                      data-search-highlighted={idx === highlightedIdx ? 'true' : 'false'}
                       onClick={() => {
                         handleProductClick(p);
                         setSearch('');
