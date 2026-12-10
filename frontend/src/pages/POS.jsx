@@ -79,6 +79,7 @@ export default function POS() {
   const [activeTab, setActiveTab] = useState('catalog'); // 'catalog' | 'cart' for mobile tabs
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
+  const [highlightedIdx, setHighlightedIdx] = useState(0);
   const [cart, setCart] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
@@ -238,7 +239,7 @@ export default function POS() {
     api.get('/lookup/addons').then(({ data }) => setAddons(data.filter((a) => a.is_active))).catch(() => {});
     searchRef.current?.focus();
 
-    // Keyboard shortcut listeners for F2, F4, F6, F8, F9, Esc
+    // Keyboard shortcut listeners for F2, F4, F6, F8, F9, F12, Enter
     const handleKeyDown = (e) => {
       if (e.key === 'F2') {
         e.preventDefault();
@@ -249,12 +250,15 @@ export default function POS() {
       } else if (e.key === 'F6') {
         e.preventDefault();
         document.getElementById('pos-discount-input')?.focus();
-      } else if (e.key === 'F8') {
+      } else if (e.key === 'F8' || e.key === 'F12') {
         e.preventDefault();
         completeSale();
       } else if (e.key === 'F9') {
         e.preventDefault();
         holdBill();
+      } else if (e.key === 'Enter' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        searchRef.current?.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -991,22 +995,44 @@ export default function POS() {
             <input
               ref={searchRef}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setHighlightedIdx(0);
+              }}
               onKeyDown={(e) => {
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setHighlightedIdx((prev) => Math.min(prev + 1, Math.max(0, filteredProducts.length - 1)));
+                  return;
+                }
+                if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setHighlightedIdx((prev) => Math.max(0, prev - 1));
+                  return;
+                }
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   e.stopPropagation();
                   const term = search.trim().toLowerCase();
                   if (!term) return;
-                  const match =
-                    products.find(
-                      (p) =>
-                        (p.barcode && p.barcode.toLowerCase() === term) ||
-                        (p.sku && p.sku.toLowerCase() === term)
-                    ) || filteredProducts[0];
-                  if (match) {
-                    handleProductClick(match);
+                  const exactMatch = products.find(
+                    (p) =>
+                      (p.barcode && p.barcode.toLowerCase() === term) ||
+                      (p.sku && p.sku.toLowerCase() === term)
+                  );
+                  const chosen = exactMatch || filteredProducts[highlightedIdx] || filteredProducts[0];
+                  if (chosen) {
+                    handleProductClick(chosen);
                     setSearch('');
+                    setHighlightedIdx(0);
+                    setTimeout(() => {
+                      const qtyInputs = document.querySelectorAll('[data-cart-qty]');
+                      if (qtyInputs.length > 0) {
+                        const lastInput = qtyInputs[qtyInputs.length - 1];
+                        lastInput.focus();
+                        lastInput.select?.();
+                      }
+                    }, 60);
                   }
                 }
               }}
