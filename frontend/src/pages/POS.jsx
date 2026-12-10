@@ -1040,7 +1040,7 @@ export default function POS() {
         {/* Row 2: Product Selection & Customer Selection */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 flex-shrink-0">
           {/* Product Selection */}
-          <div className="water-glass-card p-3 rounded-2xl relative z-30 !overflow-visible">
+          <div className="water-glass-card overflow-visible-card p-3 rounded-2xl relative z-30">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-black text-[#0B3D2E] dark:text-[#F5E18E] flex items-center gap-1.5">
                 <Package className="w-3.5 h-3.5" /> Product Selection
@@ -1151,7 +1151,7 @@ export default function POS() {
           </div>
 
           {/* Customer Selection */}
-          <div className="water-glass-card p-3 rounded-2xl relative z-20 !overflow-visible">
+          <div className="water-glass-card overflow-visible-card p-3 rounded-2xl relative z-20">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-black text-[#0B3D2E] dark:text-[#F5E18E] flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5" /> Customer Selection

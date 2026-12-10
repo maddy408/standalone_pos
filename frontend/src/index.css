@@ -79,6 +79,10 @@ body,
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.water-glass-card.overflow-visible-card {
+  overflow: visible !important;
+}
+
 .wood-texture-header {
   background-color: #3E2723 !important;
   background-image:
