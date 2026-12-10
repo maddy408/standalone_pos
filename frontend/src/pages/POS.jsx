@@ -95,6 +95,7 @@ export default function POS() {
   // Payment method
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [paidAmount, setPaidAmount] = useState('');
+  const [isGstBill, setIsGstBill] = useState(true);
   const [splitAmounts, setSplitAmounts] = useState({ cash: '', upi: '', credit: '' });
 
   // Discount Type: fixed (₹) or percent (%)
@@ -622,11 +623,11 @@ export default function POS() {
     }
     couponDiscount = Math.min(couponDiscount, subtotal);
 
-    const tax = cart.reduce((s, l) => s + (l.tax_amount || 0) * (l.qty || 1), 0);
+    const tax = isGstBill ? cart.reduce((s, l) => s + (l.tax_amount || 0) * (l.qty || 1), 0) : 0;
     const grandTotal = Math.max(0, Math.round((subtotal - itemDiscount - couponDiscount + tax) * 100) / 100);
 
     return { totalItems, subtotal, itemDiscount, couponDiscount, tax, grandTotal };
-  }, [cart, discountType, discountValue]);
+  }, [cart, discountType, discountValue, isGstBill]);
 
   useEffect(() => {
     if (paymentMethod === 'credit') {
@@ -1601,8 +1602,26 @@ export default function POS() {
             />
           </div>
 
-          <div className="flex justify-between text-[#5A6B82] dark:text-[#94A3B8]">
-            <span>GST / Tax</span>
+          <div className="flex justify-between items-center text-[#5A6B82] dark:text-[#94A3B8]">
+            <div className="flex items-center gap-1.5">
+              <span>GST / Tax</span>
+              <div className="inline-flex rounded-md border border-[#DCE5EF] dark:border-[#22354B] overflow-hidden text-[10px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setIsGstBill(true)}
+                  className={`px-1.5 py-0.5 cursor-pointer ${isGstBill ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]' : 'bg-transparent text-[#5A6B82]'}`}
+                >
+                  GST
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsGstBill(false)}
+                  className={`px-1.5 py-0.5 cursor-pointer ${!isGstBill ? 'bg-[#5D4037] text-white' : 'bg-transparent text-[#5A6B82]'}`}
+                >
+                  Non-GST
+                </button>
+              </div>
+            </div>
             <span className="font-semibold text-[#1C2736] dark:text-[#F1F5F9]">
               {formatCurrency(totals.tax, currency)}
             </span>
