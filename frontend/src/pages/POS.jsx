@@ -239,7 +239,7 @@ export default function POS() {
     api.get('/lookup/addons').then(({ data }) => setAddons(data.filter((a) => a.is_active))).catch(() => {});
     searchRef.current?.focus();
 
-    // Keyboard shortcut listeners for F2, F4, F6, F8, F9, F12, Enter
+    // Keyboard shortcut listeners for F2, F4, F6, F8, F9, F12, Enter, Alt+1..6
     const handleKeyDown = (e) => {
       if (e.key === 'F2') {
         e.preventDefault();
@@ -252,10 +252,14 @@ export default function POS() {
         document.getElementById('pos-discount-input')?.focus();
       } else if (e.key === 'F8' || e.key === 'F12') {
         e.preventDefault();
-        completeSale();
+        completeSaleRef.current?.();
       } else if (e.key === 'F9') {
         e.preventDefault();
-        holdBill();
+        holdBillRef.current?.();
+      } else if (e.altKey && ['1', '2', '3', '4', '5', '6'].includes(e.key)) {
+        e.preventDefault();
+        const map = { '1': 'cash', '2': 'upi', '3': 'card', '4': 'wallet', '5': 'split', '6': 'credit' };
+        setPaymentMethod(map[e.key]);
       } else if (e.key === 'Enter' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
         searchRef.current?.focus();
@@ -793,6 +797,9 @@ export default function POS() {
     setNewCustomerForm({ name: '', phone: '', email: '', opening_balance: '' });
   };
 
+  const completeSaleRef = useRef(null);
+  const holdBillRef = useRef(null);
+
   const completeSale = async () => {
     if (cart.length === 0) return;
 
@@ -910,6 +917,9 @@ export default function POS() {
     });
     resetSale();
   };
+
+  completeSaleRef.current = completeSale;
+  holdBillRef.current = holdBill;
 
   const scrollCategories = (dir) => {
     if (!categoriesWithIcons || categoriesWithIcons.length === 0) return;
@@ -1378,12 +1388,12 @@ export default function POS() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
               {[
-                { id: 'cash', label: 'Cash' },
-                { id: 'upi', label: 'UPI QR' },
-                { id: 'card', label: 'Card' },
-                { id: 'wallet', label: 'Wallet' },
-                { id: 'split', label: 'Split' },
-                { id: 'credit', label: 'Credit' },
+                { id: 'cash', label: 'Cash (Alt+1)' },
+                { id: 'upi', label: 'UPI QR (Alt+2)' },
+                { id: 'card', label: 'Card (Alt+3)' },
+                { id: 'wallet', label: 'Wallet (Alt+4)' },
+                { id: 'split', label: 'Split (Alt+5)' },
+                { id: 'credit', label: 'Credit (Alt+6)' },
               ].map((m) => (
                 <button
                   key={m.id}
