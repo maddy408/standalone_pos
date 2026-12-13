@@ -33,6 +33,7 @@ import {
   Crown,
   Check,
   Plus,
+  Truck,
   ClipboardList,
 } from 'lucide-react';
 
