@@ -367,7 +367,7 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
                   const msg = `*${settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}*\nInvoice: *${invoice.invoice_no}*\nGrand Total: *${formatCurrency(invoice.grand_total, currency)}*`;
 
                   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-                  if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+                  if (!waPhone && isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                       await navigator.share({ files: [file], title: invoice.invoice_no, text: msg });
                       return;

@@ -855,67 +855,10 @@ export default function Products() {
                   </div>
 
                   {/* 2. Subcategory (Filtered by selected Category) */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block font-semibold text-[#1C2736] dark:text-[#94A3B8]">Subcategory</label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuickSubCatForm((prev) => ({ ...prev, parent_id: selectedMainCatId || '' }));
-                          setQuickSubCatModal(true);
-                        }}
-                        className="text-[#0B4228] dark:text-[#D4AF37] hover:underline font-bold flex items-center gap-0.5 text-[10px]"
-                      >
-                        <Plus className="w-3 h-3" /> + Subcategory
-                      </button>
-                    </div>
-                    <select
-                      value={selectedSubCatId}
-                      disabled={!selectedMainCatId}
-                      onChange={(e) => {
-                        const subId = e.target.value;
-                        setSelectedSubCatId(subId);
-                        setForm((prev) => ({ ...prev, category_id: subId || selectedMainCatId }));
-                      }}
-                      className={`w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none ${
-                        !selectedMainCatId ? 'opacity-50 cursor-not-allowed' : ''
-                      }`}
-                    >
-                      <option value="">
-                        {!selectedMainCatId
-                          ? '-- Select Category First --'
-                          : categories.filter((c) => String(c.parent_id) === String(selectedMainCatId)).length === 0
-                          ? '-- No Subcategories Available --'
-                          : '-- Select Subcategory (Optional) --'}
-                      </option>
-                      {categories
-                        .filter((c) => String(c.parent_id) === String(selectedMainCatId))
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
+                  
 
                   {/* 3. Brand */}
-                  <div>
-                    <label className="block font-semibold text-[#1C2736] dark:text-[#94A3B8] mb-1">Brand</label>
-                    <select
-                      value={form.brand_id}
-                      onChange={(e) => setForm({ ...form, brand_id: e.target.value })}
-                      className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
-                    >
-                      <option value="">-- Select Brand --</option>
-                      {brands
-                        .filter((b) => b.is_active !== 0 && b.is_active !== false && b.is_active !== '0')
-                        .map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.name}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
+                  
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
