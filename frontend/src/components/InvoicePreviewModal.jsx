@@ -13,7 +13,7 @@ import { useState } from 'react';
 export default function InvoicePreviewModal({ invoice, settings, onClose }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const [paperSize, setPaperSize] = useState('thermal'); // 'thermal' | 'a4' | 'a5'
+  const [paperSize, setPaperSize] = useState('a5'); // 'a5' | 'a4' | 'thermal'
   const currency = settings?.currency_symbol || '₹';
 
   if (!invoice) return null;
@@ -159,16 +159,30 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
         <div className="max-h-[60vh] overflow-y-auto pr-1">
           <div
             id="printable-receipt-template"
-            className="bg-white text-black p-5 rounded-xl border border-slate-200 font-mono text-xs shadow-inner"
+            className="bg-white text-black p-5 rounded-xl border-2 border-[#5D4037]/30 font-sans text-xs shadow-inner space-y-3"
           >
-            <h2 className="text-center font-bold text-base mb-1 tracking-tight">
-              {settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}
-            </h2>
-            <div className="text-center text-[11px] text-neutral-600">
-              {settings?.company_address || 'Seven Hills Nagar, Thandalam, Kundrathur, Chennai - 600069'}
-            </div>
-            <div className="text-center text-[11px] text-neutral-600">
-              {settings?.company_phone || '76959 84435 / 83445 55561 / 82206 06527'}
+            {/* A5 Luxury Header with Logo */}
+            <div className="bg-[#0B3D2E] text-white p-3.5 rounded-xl flex items-center justify-between gap-3 border-b-2 border-[#D4AF37]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-full bg-[#062115] border-2 border-[#D4AF37] flex items-center justify-center font-serif font-bold text-[#F5E18E] text-sm flex-shrink-0">
+                  UF
+                </div>
+                <div>
+                  <h2 className="font-black text-sm tracking-wide text-[#F5E18E] !text-left !m-0">
+                    {settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}
+                  </h2>
+                  <div className="text-[10px] text-white/85">
+                    {settings?.company_address || 'Seven Hills Nagar, Thandalam, Kundrathur, Chennai - 600069'}
+                  </div>
+                  <div className="text-[10px] text-[#F5E18E]/90 font-semibold">
+                    Ph: {settings?.company_phone || '76959 84435 / 83445 55561'}
+                  </div>
+                </div>
+              </div>
+              <div className="text-right text-[10px]">
+                <div className="font-black uppercase tracking-wider text-[#F5E18E]">TAX INVOICE</div>
+                <div className="font-mono font-bold text-white">{invoice.invoice_no}</div>
+              </div>
             </div>
 
             <hr className="my-2 border-t border-dashed border-black" />
@@ -345,11 +359,20 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
                 ctx.font = '11px Arial';
                 ctx.fillText('3 Years Warranty • Thank you for shopping!', width / 2, y + 32);
 
-                canvas.toBlob((blob) => {
+                canvas.toBlob(async (blob) => {
                   if (!blob) return;
+                  const file = new File([blob], `${invoice.invoice_no || 'invoice'}.png`, { type: 'image/png' });
                   const phone = (invoice.customer_phone || '').replace(/\D/g, '');
                   const waPhone = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
                   const msg = `*${settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}*\nInvoice: *${invoice.invoice_no}*\nGrand Total: *${formatCurrency(invoice.grand_total, currency)}*`;
+
+                  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                  if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                      await navigator.share({ files: [file], title: invoice.invoice_no, text: msg });
+                      return;
+                    } catch {}
+                  }
 
                   try {
                     if (navigator.clipboard && window.ClipboardItem) {
