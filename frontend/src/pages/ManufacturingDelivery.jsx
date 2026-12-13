@@ -3,6 +3,7 @@ import { Factory, Truck, Building2, Plus, Calendar, CheckCircle2, XCircle, Edit2
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
+import { getBankAccounts, adjustBankAccountBalance } from '../utils/bankAccounts';
 
 const DIVISIONS = [
   { id: 'sofa', label: 'Sofa Manufacturing' },
@@ -38,6 +39,13 @@ export default function ManufacturingDelivery() {
 
   const [showCompanyModal, setShowCompanyModal] = useState(false);
   const [companyForm, setCompanyForm] = useState({ name: '', phone: '', address: '' });
+  const [deliveringOrder, setDeliveringOrder] = useState(null);
+  const [deliveryPayForm, setDeliveryPayForm] = useState({
+    payment_method: 'office_cash',
+    amount: '',
+    date: new Date().toISOString().slice(0, 10),
+  });
+  const [accounts] = useState(() => getBankAccounts());
 
   const [editingOrderId, setEditingOrderId] = useState(null);
   const [orderForm, setOrderForm] = useState({
@@ -370,7 +378,14 @@ export default function ManufacturingDelivery() {
                     {o.status !== 'delivered' && (
                       <button
                         type="button"
-                        onClick={() => updateStatus(o.id, 'delivered')}
+                        onClick={() => {
+                          setDeliveringOrder(o);
+                          setDeliveryPayForm({
+                            payment_method: 'office_cash',
+                            amount: String(Math.max(0, o.balance_amount || 0)),
+                            date: new Date().toISOString().slice(0, 10),
+                          });
+                        }}
                         className="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <CheckCircle2 className="w-3 h-3" /> Delivered
@@ -413,6 +428,86 @@ export default function ManufacturingDelivery() {
           </div>
         </div>
       </div>
+
+      {/* Delivery & Payment Modal */}
+      {deliveringOrder && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const amt = Number(deliveryPayForm.amount || 0);
+              const newPaid = Number(deliveringOrder.paid_amount || 0) + amt;
+              const newBal = Number(deliveringOrder.total_amount || 0) - newPaid;
+              saveOrders(
+                orders.map((o) =>
+                  o.id === deliveringOrder.id
+                    ? {
+                        ...o,
+                        status: 'delivered',
+                        paid_amount: newPaid,
+                        balance_amount: newBal,
+                        delivery_date: deliveryPayForm.date,
+                        payment_method: deliveryPayForm.payment_method,
+                      }
+                    : o
+                )
+              );
+              if (amt > 0) {
+                adjustBankAccountBalance(deliveryPayForm.payment_method, amt);
+              }
+              setDeliveringOrder(null);
+            }}
+            className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#121E2C] p-6 space-y-3 border-2 border-[#5D4037]"
+          >
+            <h3 className="text-base font-black text-[#0B3D2E] dark:text-[#F5E18E]">
+              Confirm Delivery &amp; Payment
+            </h3>
+            <div className="text-xs text-[#5A6B82]">
+              {deliveringOrder.company_name} — {deliveringOrder.product_name} × {deliveringOrder.qty}
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#5A6B82] mb-1">Payment Account / Method</label>
+              <select
+                value={deliveryPayForm.payment_method}
+                onChange={(e) => setDeliveryPayForm({ ...deliveryPayForm, payment_method: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border text-xs font-semibold"
+              >
+                {accounts.map((acc) => (
+                  <option key={acc.id} value={acc.id}>{acc.account_name} ({acc.bank_name})</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#5A6B82] mb-1">Amount Received ({currency})</label>
+              <input
+                type="number"
+                step="any"
+                value={deliveryPayForm.amount}
+                onChange={(e) => setDeliveryPayForm({ ...deliveryPayForm, amount: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border text-xs font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#5A6B82] mb-1">Delivery Date</label>
+              <input
+                type="date"
+                required
+                value={deliveryPayForm.date}
+                onChange={(e) => setDeliveryPayForm({ ...deliveryPayForm, date: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border text-xs font-semibold"
+              />
+            </div>
+            <div className="flex gap-2 pt-2">
+              <button type="submit" className="flex-1 py-2.5 rounded-xl bg-[#0B3D2E] text-[#F5E18E] font-bold text-xs cursor-pointer">
+                Confirm Delivered
+              </button>
+              <button type="button" onClick={() => setDeliveringOrder(null)} className="px-4 py-2.5 rounded-xl border text-xs font-bold cursor-pointer">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Add Company Modal */}
       {showCompanyModal && (
