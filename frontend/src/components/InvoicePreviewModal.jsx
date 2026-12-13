@@ -271,17 +271,102 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
               <span>{t('common.print')}</span>
             </button>
 
-            {/* WhatsApp Share Button */}
+            {/* WhatsApp Image Share Button */}
             <button
               type="button"
-              onClick={() => {
-                const itemsText = (invoice.items || [])
-                  .map((it) => `• ${it.product_name_snapshot || it.product_name} x ${it.qty} = ${formatCurrency(it.line_total || it.unit_price * it.qty, currency)}`)
-                  .join('\n');
-                const msg = `*${settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}*\nInvoice: *${invoice.invoice_no}*\nDate: ${new Date(invoice.created_at || Date.now()).toLocaleString()}\nCustomer: ${invoice.customer_name || 'Walk-in'}\n\n${itemsText}\n\n*Grand Total: ${formatCurrency(invoice.grand_total, currency)}*\n3 Years Warranty • Thank you for shopping!`;
-                const phone = (invoice.customer_phone || '').replace(/\D/g, '');
-                const url = phone ? `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-                window.open(url, '_blank');
+              onClick={async () => {
+                const items = invoice.items || [];
+                const width = 420;
+                const height = 280 + items.length * 26;
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.fillStyle = '#0B3D2E';
+                ctx.fillRect(0, 0, width, 64);
+                ctx.fillStyle = '#F5E18E';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(settings?.company_name || 'UMAR FURNITURE MANUFACTURING', width / 2, 28);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '11px Arial';
+                ctx.fillText(settings?.company_phone || '76959 84435 / 83445 55561', width / 2, 48);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#111827';
+                ctx.font = 'bold 12px monospace';
+                ctx.fillText(`Invoice: ${invoice.invoice_no}`, 20, 90);
+                ctx.font = '11px monospace';
+                ctx.fillText(`Date: ${new Date(invoice.created_at || Date.now()).toLocaleString()}`, 20, 108);
+                ctx.fillText(`Customer: ${invoice.customer_name || 'Walk-in'}`, 20, 126);
+
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.beginPath();
+                ctx.moveTo(20, 140);
+                ctx.lineTo(width - 20, 140);
+                ctx.stroke();
+
+                let y = 162;
+                ctx.font = 'bold 11px monospace';
+                ctx.fillText('Item', 20, y);
+                ctx.textAlign = 'right';
+                ctx.fillText('Qty x Rate = Total', width - 20, y);
+                y += 18;
+
+                ctx.font = '11px monospace';
+                items.forEach((it) => {
+                  ctx.textAlign = 'left';
+                  const name = String(it.product_name_snapshot || it.product_name || '').slice(0, 22);
+                  ctx.fillText(name, 20, y);
+                  ctx.textAlign = 'right';
+                  ctx.fillText(`${it.qty} x ${Number(it.unit_price).toFixed(0)} = ${formatCurrency(it.line_total || it.unit_price * it.qty, currency)}`, width - 20, y);
+                  y += 24;
+                });
+
+                ctx.strokeStyle = '#0B3D2E';
+                ctx.beginPath();
+                ctx.moveTo(20, y);
+                ctx.lineTo(width - 20, y);
+                ctx.stroke();
+                y += 24;
+
+                ctx.textAlign = 'left';
+                ctx.font = 'bold 15px Arial';
+                ctx.fillStyle = '#0B3D2E';
+                ctx.fillText('GRAND TOTAL:', 20, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(formatCurrency(invoice.grand_total, currency), width - 20, y);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#5D4037';
+                ctx.font = '11px Arial';
+                ctx.fillText('3 Years Warranty • Thank you for shopping!', width / 2, y + 32);
+
+                canvas.toBlob(async (blob) => {
+                  if (!blob) return;
+                  const file = new File([blob], `${invoice.invoice_no || 'invoice'}.png`, { type: 'image/png' });
+                  const phone = (invoice.customer_phone || '').replace(/\D/g, '');
+                  const waPhone = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
+                  const msg = `*${settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}*\nInvoice: *${invoice.invoice_no}*\nGrand Total: *${formatCurrency(invoice.grand_total, currency)}*`;
+
+                  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                      await navigator.share({ files: [file], title: invoice.invoice_no, text: msg });
+                      return;
+                    } catch {}
+                  }
+                  const dlUrl = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = dlUrl;
+                  a.download = `${invoice.invoice_no || 'invoice'}.png`;
+                  a.click();
+                  URL.revokeObjectURL(dlUrl);
+                  const waUrl = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+                  window.open(waUrl, '_blank');
+                }, 'image/png');
               }}
               className="py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
             >
