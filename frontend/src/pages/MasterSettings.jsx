@@ -22,6 +22,7 @@ export default function MasterSettings() {
   const [syncStatus, setSyncStatus] = useState(null);
   const [accounts, setAccounts] = useState(() => getBankAccounts());
   const [bankForm, setBankForm] = useState({ account_name: '', bank_name: '', account_number: '', opening_balance: '' });
+  const [activeTab, setActiveTab] = useState('general'); // 'general' | 'bank'
 
   const loadOutbox = () => getAllOutboxItems().then(setOutbox);
 
@@ -79,9 +80,17 @@ export default function MasterSettings() {
       <div className="flex items-center justify-between gap-4 border-b border-[#DCE5EF] dark:border-[#22354B] pb-3">
         {/* Left: Navigation Tabs */}
         <div className="flex items-center gap-2">
-          <span className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E] shadow-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('general')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs cursor-pointer ${
+              activeTab === 'general'
+                ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]'
+                : 'text-[#5A6B82] hover:bg-[#E6F2EB]'
+            }`}
+          >
             General Settings
-          </span>
+          </button>
           <Link
             to="/users"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] dark:hover:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] transition-colors"
@@ -89,6 +98,17 @@ export default function MasterSettings() {
             <UsersIcon className="w-3.5 h-3.5" />
             <span>Users & Roles</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => setActiveTab('bank')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs cursor-pointer ${
+              activeTab === 'bank'
+                ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]'
+                : 'text-[#5A6B82] hover:bg-[#E6F2EB]'
+            }`}
+          >
+            Bank Account
+          </button>
         </div>
 
         {/* Right: Manage Users & Roles Button */}
@@ -110,6 +130,99 @@ export default function MasterSettings() {
         </div>
       </div>
 
+      {activeTab === 'bank' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Register Bank Account Card */}
+          <section className="water-glass-card p-6 rounded-3xl space-y-4">
+            <h2 className="text-base font-black text-[#0B3D2E] dark:text-[#F5E18E]">
+              Register Bank Account
+            </h2>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-[#1C2736] dark:text-[#94A3B8] mb-1">
+                  Account Name (Display Title) *
+                </label>
+                <input
+                  value={bankForm.account_name}
+                  onChange={(e) => setBankForm({ ...bankForm, account_name: e.target.value })}
+                  placeholder="e.g. SBI Main"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EF] bg-white dark:bg-[#0B131E]"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-[#1C2736] dark:text-[#94A3B8] mb-1">
+                  Bank Name *
+                </label>
+                <input
+                  value={bankForm.bank_name}
+                  onChange={(e) => setBankForm({ ...bankForm, bank_name: e.target.value })}
+                  placeholder="e.g. State Bank of India"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EF] bg-white dark:bg-[#0B131E]"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-[#1C2736] dark:text-[#94A3B8] mb-1">
+                  Account Number
+                </label>
+                <input
+                  value={bankForm.account_number}
+                  onChange={(e) => setBankForm({ ...bankForm, account_number: e.target.value })}
+                  placeholder="e.g. 3124000987"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EF] bg-white dark:bg-[#0B131E]"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-[#1C2736] dark:text-[#94A3B8] mb-1">
+                  Opening Balance (₹)
+                </label>
+                <input
+                  type="number"
+                  value={bankForm.opening_balance}
+                  onChange={(e) => setBankForm({ ...bankForm, opening_balance: e.target.value })}
+                  placeholder="0"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE5EF] bg-white dark:bg-[#0B131E] font-bold"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!bankForm.account_name.trim() || !bankForm.bank_name.trim()) {
+                    alert('Please enter Account Name and Bank Name');
+                    return;
+                  }
+                  const next = registerBankAccount(bankForm);
+                  setAccounts(next);
+                  setBankForm({ account_name: '', bank_name: '', account_number: '', opening_balance: '' });
+                }}
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#F1D27A] to-[#D4AF37] text-[#0B3D2E] font-black text-xs shadow-md cursor-pointer"
+              >
+                + Register Account
+              </button>
+            </div>
+          </section>
+
+          {/* Registered Accounts List */}
+          <section className="water-glass-card p-6 rounded-3xl space-y-3">
+            <h2 className="text-base font-black text-[#0B3D2E] dark:text-[#F5E18E]">
+              Registered Accounts &amp; Office Cash ({accounts.length})
+            </h2>
+            <div className="space-y-2.5">
+              {accounts.map((acc) => (
+                <div key={acc.id} className="p-3.5 rounded-2xl bg-white dark:bg-[#121E2C] border border-[#DCE5EF] flex items-center justify-between">
+                  <div>
+                    <div className="font-bold text-sm text-[#0B3D2E] dark:text-[#F5E18E]">{acc.account_name}</div>
+                    <div className="text-xs text-[#5A6B82]">{acc.bank_name} • {acc.account_number}</div>
+                  </div>
+                  <div className="text-base font-black text-[#0B3D2E] dark:text-[#D4AF37]">
+                    ₹{Number(acc.balance || 0).toFixed(2)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      ) : (
+      <>
       {/* Business Type Mode */}
       <section className="rounded-2xl bg-white dark:bg-[#121E2C] p-6 shadow-sm border border-[#DCE5EF] dark:border-[#22354B] space-y-4">
         <div>
@@ -358,6 +471,8 @@ export default function MasterSettings() {
           </div>
         )}
       </section>
+      </>
+      )}
     </div>
   );
 }
