@@ -345,19 +345,12 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
                 ctx.font = '11px Arial';
                 ctx.fillText('3 Years Warranty • Thank you for shopping!', width / 2, y + 32);
 
-                canvas.toBlob(async (blob) => {
+                canvas.toBlob((blob) => {
                   if (!blob) return;
-                  const file = new File([blob], `${invoice.invoice_no || 'invoice'}.png`, { type: 'image/png' });
                   const phone = (invoice.customer_phone || '').replace(/\D/g, '');
                   const waPhone = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
                   const msg = `*${settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}*\nInvoice: *${invoice.invoice_no}*\nGrand Total: *${formatCurrency(invoice.grand_total, currency)}*`;
 
-                  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    try {
-                      await navigator.share({ files: [file], title: invoice.invoice_no, text: msg });
-                      return;
-                    } catch {}
-                  }
                   const dlUrl = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = dlUrl;
