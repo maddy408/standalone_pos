@@ -33,6 +33,8 @@ import {
 export default function Layout() {
   const { t, i18n } = useTranslation();
   const { user, logout, can } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const isCashier = user?.role === 'cashier';
   const { settings } = useSettings();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
@@ -206,11 +208,13 @@ export default function Layout() {
 
       {/* Second Row – Deep Green #0B3D2E Menu Bar */}
       <nav className={`hidden md:flex h-11 bg-[#0B3D2E] border-b-2 border-[#5D4037] ${isTamil ? 'px-1 sm:px-2 md:px-3 gap-0.5' : 'px-2 sm:px-4 md:px-6 gap-0.5 xl:gap-1'} items-center justify-between w-full flex-shrink-0 z-20 overflow-hidden shadow-sm`}>
-        {/* 1. Dashboard */}
-        <NavLink to="/" end className={navItemClass}>
-          <LayoutDashboard className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>{t('nav.dashboard')}</span>
-        </NavLink>
+        {/* 1. Dashboard (hidden for cashier) */}
+        {!isCashier && (
+          <NavLink to="/" end className={navItemClass}>
+            <LayoutDashboard className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>{t('nav.dashboard')}</span>
+          </NavLink>
+        )}
 
         {/* 2. POS */}
         {can('pos.access') && (
@@ -220,8 +224,8 @@ export default function Layout() {
           </NavLink>
         )}
 
-        {/* 3. Products */}
-        {can('products.view') && (
+        {/* 3. Products (hidden for cashier) */}
+        {!isCashier && can('products.view') && (
           <Link
             to="/products"
             className={customNavItemClass(isProductsActive)}
@@ -239,8 +243,16 @@ export default function Layout() {
           </NavLink>
         )}
 
-        {/* 4b. Orders & Pre-Bookings / Van Sales */}
-        {(can('orders.view') || can('van_sales.view')) && (
+        {/* 4a. Manufacturing & Delivery (Admin Only) */}
+        {isAdmin && (
+          <NavLink to="/manufacturing" className={navItemClass}>
+            <Truck className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Manufacturing</span>
+          </NavLink>
+        )}
+
+        {/* 4b. Orders & Pre-Bookings / Van Sales (hidden for cashier) */}
+        {!isCashier && (can('orders.view') || can('van_sales.view')) && (
           <NavLink to="/orders" className={navItemClass}>
             <ClipboardList className="w-3.5 h-3.5 flex-shrink-0" />
             <span>{t('nav.orders')}</span>

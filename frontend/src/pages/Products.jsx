@@ -1308,7 +1308,9 @@ export default function Products() {
                       className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 focus:ring-1 focus:ring-[#0B4228] focus:outline-none"
                     >
                       <option value="">-- Select Unit (Pcs, Set, Pair, Kg...) --</option>
-                      {units.map((u) => (
+                      {units
+                        .filter((u) => !['ml', 'l', 'ltr', 'liter', 'milliliter'].includes((u.short_code || u.name || '').toLowerCase()))
+                        .map((u) => (
                         <option key={u.id} value={u.id}>
                           {u.name} ({u.short_code})
                         </option>

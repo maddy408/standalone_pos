@@ -1144,7 +1144,7 @@ export default function POS() {
                       <div>
                         <div className="font-bold">{p.name}</div>
                         <div className="text-[10px] opacity-80">
-                          #{p.barcode || p.sku || p.id} • Stock: {Number(p.stock_qty || 0)}
+                          #{p.barcode || p.sku || p.id} • Stock: {Number(p.stock_qty || 0)} • Pur: {formatCurrency(p.purchase_price || 0, currency)}
                         </div>
                       </div>
                       <span className="font-black">{formatCurrency(getProductPrice(p), currency)}</span>
@@ -1259,7 +1259,18 @@ export default function POS() {
                     <td className="px-3 py-2 font-bold text-[#5A6B82]">{idx + 1}</td>
                     <td className="px-3 py-2 font-mono text-[11px]">{l.barcode || '—'}</td>
                     <td className="px-3 py-2 font-bold text-[#0B3D2E] dark:text-[#F1F5F9]">{l.product_name}</td>
-                    <td className="px-3 py-2 text-right text-[#5A6B82]">{formatCurrency(l.mrp || l.unit_price, currency)}</td>
+                    <td className="px-3 py-2 text-right">
+                      <input
+                        type="number"
+                        step="any"
+                        value={l.mrp ?? l.unit_price}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value) || 0;
+                          setCart((c) => c.map((x) => (x.key === l.key ? { ...x, mrp: val } : x)));
+                        }}
+                        className="w-20 px-2 py-1 rounded-lg border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#0B131E] text-right text-xs text-[#5A6B82] focus:ring-1 focus:ring-[#0B3D2E] focus:outline-none"
+                      />
+                    </td>
                     <td className="px-3 py-2 text-right">
                       <input
                         type="number"

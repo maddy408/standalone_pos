@@ -31,6 +31,7 @@ export default function Invoices() {
   const [invoices, setInvoices] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState('');
+  const [gstFilter, setGstFilter] = useState('all'); // 'all' | 'gst' | 'non_gst'
   const [filterCustomer, setFilterCustomer] = useState('');
   const [filterFrom, setFilterFrom] = useState('');
   const [filterTo, setFilterTo] = useState('');
