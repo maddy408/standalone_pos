@@ -351,6 +351,11 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
                   const waPhone = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
                   const msg = `*${settings?.company_name || 'UMAR FURNITURE MANUFACTURING'}*\nInvoice: *${invoice.invoice_no}*\nGrand Total: *${formatCurrency(invoice.grand_total, currency)}*`;
 
+                  try {
+                    if (navigator.clipboard && window.ClipboardItem) {
+                      navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]).catch(() => {});
+                    }
+                  } catch {}
                   const dlUrl = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = dlUrl;

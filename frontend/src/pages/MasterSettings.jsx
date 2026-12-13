@@ -8,7 +8,7 @@ import { getAllOutboxItems, retryOutboxItem, discardOutboxItem } from '../db/db'
 import { syncNow, subscribeSyncStatus, refreshPendingCount } from '../db/syncService';
 import { Settings, Building, Receipt, Globe, Printer, RefreshCw, CheckCircle2, Users as UsersIcon } from 'lucide-react';
 
-const BUSINESS_TYPES = ['mobile', 'furniture', 'food'];
+const BUSINESS_TYPES = ['furniture'];
 
 export default function MasterSettings() {
   const { t, i18n } = useTranslation();
@@ -117,7 +117,7 @@ export default function MasterSettings() {
             Select standard business vertical profile
           </p>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {BUSINESS_TYPES.map((bt) => (
             <button
               key={bt}

@@ -766,8 +766,7 @@ export default function Products() {
               { id: 'inventory', label: '3. Inventory' },
               { id: 'variants', label: '4. Variants' },
               ...(businessType === 'food' ? [{ id: 'addons', label: '5. Add-ons' }] : []),
-              { id: 'settings', label: '6. Settings' },
-            ].map((sec) => (
+              ].map((sec) => (
               <button
                 key={sec.id}
                 type="button"
