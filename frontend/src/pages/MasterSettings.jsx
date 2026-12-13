@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../hooks/useSettings';
 import { useTheme } from '../theme/ThemeProvider';
+import { getBankAccounts, registerBankAccount } from '../utils/bankAccounts';
 import { changeLanguage } from '../i18n';
 import { getAllOutboxItems, retryOutboxItem, discardOutboxItem } from '../db/db';
 import { syncNow, subscribeSyncStatus, refreshPendingCount } from '../db/syncService';
@@ -19,6 +20,8 @@ export default function MasterSettings() {
   const [confirmSwitch, setConfirmSwitch] = useState(null);
   const [outbox, setOutbox] = useState([]);
   const [syncStatus, setSyncStatus] = useState(null);
+  const [accounts, setAccounts] = useState(() => getBankAccounts());
+  const [bankForm, setBankForm] = useState({ account_name: '', bank_name: '', account_number: '', opening_balance: '' });
 
   const loadOutbox = () => getAllOutboxItems().then(setOutbox);
 

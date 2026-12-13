@@ -1408,6 +1408,8 @@ export default function POS() {
                 { id: 'upi', label: 'UPI QR (Alt+2)' },
                 { id: 'card', label: 'Card (Alt+3)' },
                 { id: 'wallet', label: 'Wallet (Alt+4)' },
+                { id: 'net_banking', label: 'Net Banking' },
+                { id: 'cheque', label: 'Cheque' },
                 { id: 'split', label: 'Split (Alt+5)' },
                 { id: 'credit', label: 'Credit (Alt+6)' },
               ].map((m) => (

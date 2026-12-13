@@ -7,6 +7,7 @@ import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
 import { enqueueOutboxItem, newUuid } from '../db/db';
 import { refreshPendingCount } from '../db/syncService';
+import { getBankAccounts, adjustBankAccountBalance } from '../utils/bankAccounts';
 import { fetchWithCache } from '../utils/offlineData';
 
 const BLANK_FORM = {
@@ -26,6 +27,8 @@ export default function Expenses() {
   const [form, setForm] = useState(BLANK_FORM);
   const [isEditing, setIsEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [accounts, setAccounts] = useState(() => getBankAccounts());
+  const [paidFrom, setPaidFrom] = useState('office_cash');
 
   const load = () => fetchWithCache('/expenses', 'expenses').then(({ data }) => setRows(data)).catch(() => {});
   useEffect(() => {
@@ -67,6 +70,8 @@ export default function Expenses() {
       } else {
         // Adding new expense
         const payload = { uuid: newUuid(), ...form, amount: Number(form.amount) };
+        adjustBankAccountBalance(paidFrom, -Number(form.amount));
+        setAccounts(getBankAccounts());
         try {
           await api.post('/expenses', payload);
         } catch {
@@ -251,6 +256,17 @@ export default function Expenses() {
           placeholder={t('common.amount')}
           className="w-full rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 text-xs font-bold"
         />
+        <select
+          value={paidFrom}
+          onChange={(e) => setPaidFrom(e.target.value)}
+          className="w-full rounded-md border border-[#DCE5EF] dark:border-[#22354B] bg-transparent px-3 py-2 text-xs font-semibold"
+        >
+          {accounts.map((acc) => (
+            <option key={acc.id} value={acc.id}>
+              Paid From: {acc.account_name} (₹{Number(acc.balance || 0).toFixed(0)})
+            </option>
+          ))}
+        </select>
         <input
           value={form.notes}
           onChange={(e) => setForm({ ...form, notes: e.target.value })}
