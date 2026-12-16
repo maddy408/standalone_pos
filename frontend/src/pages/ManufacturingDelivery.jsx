@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Factory, Truck, Building2, Plus, Calendar, CheckCircle2, XCircle, Edit2, Trash2 } from 'lucide-react';
+import { Factory, Truck, Building2, Plus, Calendar, CheckCircle2, XCircle, Edit2, Trash2, Printer, MessageCircle, Wallet, Tag } from 'lucide-react';
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
 import { formatCurrency } from '../utils/currency';
@@ -9,10 +9,12 @@ const DIVISIONS = [
   { id: 'sofa', label: 'Sofa Manufacturing' },
   { id: 'particle_board', label: 'Particle Board' },
   { id: 'electronics', label: 'Electronics' },
+  { id: 'price_history', label: 'Price History' },
 ];
 
 const STORAGE_ORDERS_KEY = 'uf_manufacturing_orders';
 const STORAGE_COMPANIES_KEY = 'uf_manufacturing_companies';
+const STORAGE_PRICES_KEY = 'uf_manufacturing_prices';
 
 export default function ManufacturingDelivery() {
   const { settings } = useSettings();
@@ -35,6 +37,22 @@ export default function ManufacturingDelivery() {
     } catch {
       return [];
     }
+  });
+
+  const [priceList, setPriceList] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_PRICES_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [priceForm, setPriceForm] = useState({ company_id: '', product_name: '', price: '' });
+  const [payingOrder, setPayingOrder] = useState(null);
+  const [partialPayForm, setPartialPayForm] = useState({
+    date: new Date().toISOString().slice(0, 10),
+    payment_method: 'cash',
+    account_id: 'office_cash',
+    amount: '',
   });
 
   const [showCompanyModal, setShowCompanyModal] = useState(false);
@@ -79,6 +97,41 @@ export default function ManufacturingDelivery() {
     } catch {}
   };
 
+  const savePrices = (next) => {
+    setPriceList(next);
+    try {
+      localStorage.setItem(STORAGE_PRICES_KEY, JSON.stringify(next));
+    } catch {}
+  };
+
+  const printPaymentReceipt = (order, pay) => {
+    const win = window.open('', '_blank', 'width=360,height=420');
+    if (!win) return;
+    win.document.write(`
+      <html><head><title>Payment Receipt</title>
+      <style>body{font-family:monospace;padding:16px;font-size:12px;}h3{margin:0 0 6px;text-align:center;}hr{border:none;border-top:1px dashed #000;}</style>
+      </head><body>
+      <h3>UMAR FURNITURE MANUFACTURING</h3>
+      <div style="text-align:center">B2B Delivery Payment Receipt</div><hr/>
+      <div>Company: <b>${order.company_name}</b></div>
+      <div>Product: ${order.product_name} x ${order.qty}</div>
+      <div>Date: ${pay.date}</div>
+      <div>Method: ${pay.payment_method}</div><hr/>
+      <div>Paid Now: <b>${formatCurrency(pay.amount, currency)}</b></div>
+      <div>Total Order: ${formatCurrency(order.total_amount, currency)}</div>
+      <div>Total Paid: ${formatCurrency(order.paid_amount, currency)}</div>
+      <div>Balance Due: ${formatCurrency(Math.max(0, order.balance_amount), currency)}</div><hr/>
+      <div style="text-align:center">Thank you!</div>
+      <script>window.onload=()=>window.print();</script></body></html>
+    `);
+    win.document.close();
+  };
+
+  const sharePaymentWhatsApp = (order, pay) => {
+    const msg = `*UMAR FURNITURE MANUFACTURING*\nB2B Payment Receipt\nCompany: *${order.company_name}*\nProduct: ${order.product_name} x ${order.qty}\nDate: ${pay.date}\nPaid Amount: *${formatCurrency(pay.amount, currency)}*\nTotal Paid: ${formatCurrency(order.paid_amount, currency)}\nRemaining Due: *${formatCurrency(Math.max(0, order.balance_amount), currency)}*`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
   const handleAddCompany = (e) => {
     e.preventDefault();
     if (!companyForm.name.trim()) return;
@@ -117,6 +170,7 @@ export default function ManufacturingDelivery() {
       total_amount: totalAmount,
       paid_amount: paidAmt,
       balance_amount: balanceDiff,
+      payment_history: paidAmt > 0 ? [{ id: Date.now(), date: orderForm.delivery_date, payment_method: 'cash', amount: paidAmt }] : [],
       delivery_date: orderForm.delivery_date,
       status: orderForm.status,
       notes: orderForm.notes,
@@ -205,6 +259,143 @@ export default function ManufacturingDelivery() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {activeDivision === 'price_history' ? (
+          <>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!priceForm.company_id || !priceForm.product_name.trim() || !priceForm.price) return;
+                const comp = companies.find((c) => String(c.id) === String(priceForm.company_id));
+                const existingIdx = priceList.findIndex(
+                  (x) => String(x.company_id) === String(priceForm.company_id) && x.product_name.toLowerCase() === priceForm.product_name.trim().toLowerCase()
+                );
+                const item = {
+                  id: existingIdx >= 0 ? priceList[existingIdx].id : Date.now(),
+                  company_id: priceForm.company_id,
+                  company_name: comp?.name || 'Company',
+                  product_name: priceForm.product_name.trim(),
+                  price: Number(priceForm.price),
+                  updated_at: new Date().toLocaleDateString(),
+                };
+                const next = existingIdx >= 0
+                  ? priceList.map((x, idx) => (idx === existingIdx ? item : x))
+                  : [item, ...priceList];
+                savePrices(next);
+                setPriceForm({ company_id: priceForm.company_id, product_name: '', price: '' });
+              }}
+              className="water-glass-card p-4 rounded-3xl space-y-3 self-start"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-black text-[#0B3D2E] dark:text-[#F5E18E] flex items-center gap-1.5">
+                  <Tag className="w-4 h-4" />
+                  <span>Set Company Product Price</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowCompanyModal(true)}
+                  className="px-2.5 py-1 rounded-lg bg-[#0B3D2E] text-[#F5E18E] text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Building2 className="w-3 h-3" /> + Add Company
+                </button>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#5A6B82] mb-1">Company *</label>
+                <select
+                  required
+                  value={priceForm.company_id}
+                  onChange={(e) => setPriceForm({ ...priceForm, company_id: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border bg-white dark:bg-[#0B131E] text-xs font-semibold"
+                >
+                  <option value="">-- Select Company --</option>
+                  {companies.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#5A6B82] mb-1">Product Name *</label>
+                <input
+                  required
+                  list="uf-products-list"
+                  value={priceForm.product_name}
+                  onChange={(e) => setPriceForm({ ...priceForm, product_name: e.target.value })}
+                  placeholder="Enter or choose product"
+                  className="w-full px-3 py-2 rounded-xl border bg-white dark:bg-[#0B131E] text-xs font-semibold"
+                />
+                <datalist id="uf-products-list">
+                  {products.map((p) => (
+                    <option key={p.id} value={p.name} />
+                  ))}
+                </datalist>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#5A6B82] mb-1">Manufacturing Price ({currency}) *</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={priceForm.price}
+                  onChange={(e) => setPriceForm({ ...priceForm, price: e.target.value })}
+                  placeholder="0.00"
+                  className="w-full px-3 py-2 rounded-xl border bg-white dark:bg-[#0B131E] text-xs font-bold"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#F1D27A] to-[#D4AF37] text-[#0B3D2E] font-black text-xs shadow-md cursor-pointer"
+              >
+                Save Company Price
+              </button>
+            </form>
+
+            <div className="lg:col-span-2 water-glass-card p-4 rounded-3xl space-y-3">
+              <h2 className="text-sm font-black text-[#0B3D2E] dark:text-[#F5E18E]">
+                Company-Wise Manufacturing Price History ({priceList.length})
+              </h2>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-xs">
+                  <thead className="bg-[#F4F7FB] dark:bg-[#1A2A3D] text-left">
+                    <tr>
+                      <th className="px-3 py-2">Company Name</th>
+                      <th className="px-3 py-2">Product</th>
+                      <th className="px-3 py-2 text-right">Mfg Price</th>
+                      <th className="px-3 py-2 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#DCE5EF] dark:divide-[#22354B]">
+                    {priceList.map((pr) => (
+                      <tr key={pr.id}>
+                        <td className="px-3 py-2 font-bold text-[#0B3D2E] dark:text-[#F5E18E]">{pr.company_name}</td>
+                        <td className="px-3 py-2 font-semibold">{pr.product_name}</td>
+                        <td className="px-3 py-2 text-right font-black">{formatCurrency(pr.price, currency)}</td>
+                        <td className="px-3 py-2 text-right space-x-2">
+                          <button
+                            type="button"
+                            onClick={() => setPriceForm({ company_id: String(pr.company_id), product_name: pr.product_name, price: String(pr.price) })}
+                            className="text-[#0B3D2E] dark:text-[#D4AF37] font-bold hover:underline"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => savePrices(priceList.filter((x) => x.id !== pr.id))}
+                            className="text-rose-600 font-bold hover:underline"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {priceList.length === 0 && (
+                      <tr><td colSpan={4} className="px-3 py-8 text-center text-[#5A6B82]">No company prices added yet.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        ) : (
+        <>
         {/* Left: Create / Edit Manufacturing & Delivery Order */}
         <form onSubmit={handleSaveOrder} className="water-glass-card p-4 rounded-3xl space-y-3 self-start">
           <div className="flex items-center justify-between">
@@ -354,6 +545,15 @@ export default function ManufacturingDelivery() {
                     }`}>
                       {o.status}
                     </span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      Number(o.balance_amount) <= 0
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : Number(o.paid_amount) > 0
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-rose-100 text-rose-700'
+                    }`}>
+                      {Number(o.balance_amount) <= 0 ? 'PAID' : Number(o.paid_amount) > 0 ? 'PARTIAL' : 'UNPAID'}
+                    </span>
                   </div>
                   <div className="text-xs font-semibold text-[#1C2736] dark:text-[#F1F5F9]">
                     {o.product_name} × {o.qty}
@@ -375,6 +575,21 @@ export default function ManufacturingDelivery() {
                     </div>
                   )}
                   <div className="flex items-center justify-end gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPayingOrder(o);
+                        setPartialPayForm({
+                          date: new Date().toISOString().slice(0, 10),
+                          payment_method: 'cash',
+                          account_id: 'office_cash',
+                          amount: String(Math.max(0, o.balance_amount || 0)),
+                        });
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#0B3D2E] text-[#F5E18E] text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Wallet className="w-3 h-3" /> Pay / History
+                    </button>
                     {o.status !== 'delivered' && (
                       <button
                         type="button"
@@ -427,7 +642,155 @@ export default function ManufacturingDelivery() {
             )}
           </div>
         </div>
+        </>
+        )}
       </div>
+
+      {/* Collect Partial Payment & Payment History Modal */}
+      {payingOrder && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const amt = Number(partialPayForm.amount || 0);
+              if (amt <= 0) {
+                alert('Enter a valid amount');
+                return;
+              }
+              const payEntry = {
+                id: Date.now(),
+                date: partialPayForm.date,
+                payment_method: partialPayForm.payment_method,
+                amount: amt,
+              };
+              const nextPaid = Number(payingOrder.paid_amount || 0) + amt;
+              const nextBal = Number(payingOrder.total_amount || 0) - nextPaid;
+              const updatedOrder = {
+                ...payingOrder,
+                paid_amount: nextPaid,
+                balance_amount: nextBal,
+                payment_history: [...(payingOrder.payment_history || []), payEntry],
+              };
+              saveOrders(orders.map((x) => (x.id === payingOrder.id ? updatedOrder : x)));
+              adjustBankAccountBalance(partialPayForm.account_id, amt);
+              setPayingOrder(updatedOrder);
+              setPartialPayForm((f) => ({ ...f, amount: String(Math.max(0, nextBal)) }));
+            }}
+            className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121E2C] p-6 space-y-4 border-2 border-[#5D4037] max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-black text-[#0B3D2E] dark:text-[#F5E18E]">
+                Payment &amp; History — {payingOrder.company_name}
+              </h3>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                Number(payingOrder.balance_amount) <= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+              }`}>
+                {Number(payingOrder.balance_amount) <= 0 ? 'PAID' : 'PARTIAL'}
+              </span>
+            </div>
+
+            {/* Previous Payment History Table */}
+            <div className="p-3 rounded-2xl bg-[#FFFBF2] dark:bg-[#0B131E] border border-[#D4AF37]/40 space-y-2">
+              <div className="text-xs font-black text-[#5D4037] dark:text-[#F5E18E]">
+                Previous Payment History
+              </div>
+              <table className="min-w-full text-[11px]">
+                <thead className="text-left text-[#5A6B82] border-b">
+                  <tr>
+                    <th className="py-1">DATE</th>
+                    <th className="py-1">METHOD</th>
+                    <th className="py-1 text-right">PAID</th>
+                    <th className="py-1 text-right">RECEIPT</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {(payingOrder.payment_history || []).map((ph) => (
+                    <tr key={ph.id}>
+                      <td className="py-1.5">{ph.date}</td>
+                      <td className="py-1.5 uppercase">{ph.payment_method}</td>
+                      <td className="py-1.5 text-right font-bold text-emerald-700">{formatCurrency(ph.amount, currency)}</td>
+                      <td className="py-1.5 text-right space-x-1.5">
+                        <button type="button" onClick={() => printPaymentReceipt(payingOrder, ph)} className="text-[#0B3D2E] font-bold hover:underline">
+                          Print
+                        </button>
+                        <button type="button" onClick={() => sharePaymentWhatsApp(payingOrder, ph)} className="text-[#25D366] font-bold hover:underline">
+                          WhatsApp
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {(!payingOrder.payment_history || payingOrder.payment_history.length === 0) && (
+                    <tr><td colSpan={4} className="py-3 text-center text-[#5A6B82]">No payments recorded yet.</td></tr>
+                  )}
+                </tbody>
+              </table>
+              <div className="flex justify-between pt-2 border-t text-xs font-bold">
+                <span>Total: {formatCurrency(payingOrder.total_amount, currency)}</span>
+                <span className="text-emerald-700">Paid: {formatCurrency(payingOrder.paid_amount, currency)}</span>
+                <span className="text-rose-600">Due: {formatCurrency(Math.max(0, payingOrder.balance_amount), currency)}</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label className="block font-bold text-[#5A6B82] mb-1">Collection Date *</label>
+                <input
+                  type="date"
+                  required
+                  value={partialPayForm.date}
+                  onChange={(e) => setPartialPayForm({ ...partialPayForm, date: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-[#5A6B82] mb-1">Payment Method</label>
+                <select
+                  value={partialPayForm.payment_method}
+                  onChange={(e) => setPartialPayForm({ ...partialPayForm, payment_method: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border font-semibold"
+                >
+                  <option value="cash">Cash</option>
+                  <option value="upi">UPI</option>
+                  <option value="net_banking">Net Banking</option>
+                  <option value="cheque">Cheque</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-bold text-[#5A6B82] mb-1">Cash / Bank Account</label>
+                <select
+                  value={partialPayForm.account_id}
+                  onChange={(e) => setPartialPayForm({ ...partialPayForm, account_id: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border font-semibold"
+                >
+                  {accounts.map((acc) => (
+                    <option key={acc.id} value={acc.id}>{acc.account_name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-bold text-[#5A6B82] mb-1">Amount Paid ({currency}) *</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={partialPayForm.amount}
+                  onChange={(e) => setPartialPayForm({ ...partialPayForm, amount: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border font-black"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button type="submit" className="flex-1 py-2.5 rounded-full bg-gradient-to-r from-[#F1D27A] to-[#D4AF37] text-[#0B3D2E] font-black text-xs cursor-pointer">
+                Collect Payment
+              </button>
+              <button type="button" onClick={() => setPayingOrder(null)} className="px-4 py-2.5 rounded-full border text-xs font-bold cursor-pointer">
+                Close
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Delivery & Payment Modal */}
       {deliveringOrder && (
