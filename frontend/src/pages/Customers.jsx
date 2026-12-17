@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../config/api';
 import { useSettings } from '../hooks/useSettings';
 import WhatsAppBroadcast from '../components/WhatsAppBroadcast';
+import OfferPosters from '../components/OfferPosters';
 import { formatCurrency } from '../utils/currency';
 import { fetchWithCache, submitOffline, withPendingRows } from '../utils/offlineData';
 import { newUuid, applyLocalCustomerBalanceDelta } from '../db/db';
@@ -39,6 +40,7 @@ export default function Customers() {
   const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState('');
   const [showBroadcast, setShowBroadcast] = useState(false);
+  const [showPosters, setShowPosters] = useState(false);
   const [form, setForm] = useState(BLANK);
   const [isEditing, setIsEditing] = useState(false);
   const [paying, setPaying] = useState(null);
@@ -164,9 +166,9 @@ export default function Customers() {
       <div className="lg:col-span-3 flex items-center gap-2 pb-3 border-b border-[#DCE5EF] dark:border-[#22354B]">
         <Link
           to="/customers"
-          onClick={() => setShowBroadcast(false)}
+          onClick={() => { setShowBroadcast(false); setShowPosters(false); }}
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-xs ${
-            !showBroadcast
+            !showBroadcast && !showPosters
               ? 'bg-[#0B4228] text-white dark:bg-[#D4AF37] dark:text-[#0B131E]'
               : 'text-[#5A6B82] hover:bg-[#E6F2EB]'
           }`}
@@ -183,7 +185,7 @@ export default function Customers() {
         </Link>
         <button
           type="button"
-          onClick={() => setShowBroadcast(true)}
+          onClick={() => { setShowBroadcast(true); setShowPosters(false); }}
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
             showBroadcast
               ? 'bg-[#25D366] text-white shadow-xs'
@@ -192,10 +194,25 @@ export default function Customers() {
         >
           <span>WhatsApp Broadcast</span>
         </button>
+        <button
+          type="button"
+          onClick={() => { setShowPosters(true); setShowBroadcast(false); }}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+            showPosters
+              ? 'bg-gradient-to-r from-[#F1D27A] to-[#D4AF37] text-[#0B3D2E] shadow-xs'
+              : 'text-[#5A6B82] dark:text-[#94A3B8] hover:text-[#0B4228] hover:bg-[#E6F2EB]'
+          }`}
+        >
+          <span>Daily & Offer Posters</span>
+        </button>
       </div>
       {showBroadcast ? (
         <div className="lg:col-span-3">
           <WhatsAppBroadcast customers={customers} />
+        </div>
+      ) : showPosters ? (
+        <div className="lg:col-span-3">
+          <OfferPosters customers={customers} />
         </div>
       ) : (
       <>
