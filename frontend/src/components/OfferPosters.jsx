@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Share2, Image as ImageIcon, MessageCircle, Sparkles } from 'lucide-react';
+import { Download, Share2, Image as ImageIcon, MessageCircle, Sparkles, Upload, Copy, Check } from 'lucide-react';
 
 const POSTER_TEMPLATES = [
   {
@@ -56,15 +56,26 @@ export default function OfferPosters({ customers = [] }) {
   const [details, setDetails] = useState(POSTER_TEMPLATES[0].details);
   const [footer, setFooter] = useState(POSTER_TEMPLATES[0].footer);
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
+  const [customImageUrl, setCustomImageUrl] = useState('');
+  const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const canvasRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const handleSelectTemplate = (tpl) => {
     setSelectedTemplate(tpl);
+    setCustomImageUrl('');
     setTitle(tpl.title);
     setBadge(tpl.badge);
     setDetails(tpl.details);
     setFooter(tpl.footer);
+  };
+
+  const handleUploadImage = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setCustomImageUrl(url);
   };
 
   useEffect(() => {
@@ -146,8 +157,8 @@ export default function OfferPosters({ customers = [] }) {
     img.crossOrigin = 'anonymous';
     img.onload = () => drawPoster(img);
     img.onerror = () => drawPoster(null);
-    img.src = selectedTemplate.image;
-  }, [selectedTemplate, title, badge, details, footer]);
+    img.src = customImageUrl || selectedTemplate.image;
+  }, [selectedTemplate, customImageUrl, title, badge, details, footer]);
 
   const getPosterBlob = () =>
     new Promise((resolve) => {
@@ -163,6 +174,22 @@ export default function OfferPosters({ customers = [] }) {
     a.download = `umar-furniture-offer-${selectedTemplate.id}.png`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleCopyImage = async () => {
+    const blob = await getPosterBlob();
+    if (!blob) return;
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      } else {
+        await handleDownload();
+      }
+    } catch {
+      await handleDownload();
+    }
   };
 
   const handleShare = async () => {
@@ -204,11 +231,28 @@ export default function OfferPosters({ customers = [] }) {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Left: Template Picker & Text Editor */}
       <div className="lg:col-span-6 water-glass-card p-4 rounded-3xl space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-black text-[#0B3D2E] dark:text-[#F5E18E] flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#D4AF37]" />
             <span>Daily & Offer Poster Templates (5)</span>
           </h2>
+          <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleUploadImage}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3 py-1.5 rounded-xl bg-[#0B3D2E] text-[#F5E18E] text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Image</span>
+            </button>
+          </div>
         </div>
 
         {/* 5 Template Thumbnails */}
@@ -292,10 +336,18 @@ export default function OfferPosters({ customers = [] }) {
           <button
             type="button"
             onClick={handleDownload}
-            className="flex-1 py-2.5 px-4 rounded-full border-2 border-[#0B3D2E] text-[#0B3D2E] dark:text-[#F5E18E] dark:border-[#D4AF37] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+            className="py-2.5 px-3 rounded-full border-2 border-[#0B3D2E] text-[#0B3D2E] dark:text-[#F5E18E] dark:border-[#D4AF37] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            <span>Download PNG</span>
+            <span>Download</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyImage}
+            className="py-2.5 px-3 rounded-full border-2 border-[#D4AF37] bg-[#FFFBF2] text-[#0B3D2E] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+            <span>{copied ? 'Copied! (Paste in WhatsApp)' : 'Copy Image'}</span>
           </button>
           <button
             type="button"
