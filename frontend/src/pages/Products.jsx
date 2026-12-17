@@ -844,7 +844,7 @@ export default function Products() {
                   {/* 1. Main Category */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block font-semibold text-[#1C2736] dark:text-[#94A3B8]">Category *</label>
+                      <label className="block font-semibold text-[#1C2736] dark:text-[#94A3B8]">Category (Optional)</label>
                       <button
                         type="button"
                         onClick={() => setQuickCatModal(true)}
