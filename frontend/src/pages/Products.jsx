@@ -158,20 +158,40 @@ export default function Products() {
       .catch((err) => console.error(err));
   };
 
-  const loadCategories = () => {
-    const bt = settings?.business_type;
+  const loadCategories = async () => {
+    const bt = settings?.business_type || 'furniture';
     const catParams = bt ? { business_type: bt } : {};
+    const extract = (resData) =>
+      Array.isArray(resData)
+        ? resData
+        : Array.isArray(resData?.data)
+        ? resData.data
+        : Array.isArray(resData?.categories)
+        ? resData.categories
+        : [];
 
-    api.get('/categories', { params: catParams }).then(async ({ data }) => {
-      let cats = Array.isArray(data) ? data : [];
-      if (cats.length === 0 && bt) {
+    try {
+      const { data } = await api.get('/categories', { params: catParams });
+      let cats = extract(data);
+      if (cats.length === 0) {
         try {
           const allCats = await api.get('/categories');
-          if (Array.isArray(allCats.data) && allCats.data.length > 0) cats = allCats.data;
+          cats = extract(allCats.data);
+        } catch {}
+      }
+      if (cats.length === 0) {
+        try {
+          const lookupCats = await api.get('/lookup/categories', { params: catParams });
+          cats = extract(lookupCats.data);
         } catch {}
       }
       setCategories(cats);
-    }).catch(() => {});
+    } catch {
+      try {
+        const lookupCats = await api.get('/lookup/categories');
+        setCategories(extract(lookupCats.data));
+      } catch {}
+    }
   };
 
   const handleSaveQuickCategory = async (e) => {
@@ -181,7 +201,7 @@ export default function Products() {
       const payload = {
         name: quickCatForm.name.trim(),
         parent_id: null,
-        business_type: settings?.business_type || 'mobile',
+        business_type: settings?.business_type || 'furniture',
         is_active: 1,
       };
       const { data } = await api.post('/categories', payload);
@@ -206,7 +226,7 @@ export default function Products() {
       const payload = {
         name: quickSubCatForm.name.trim(),
         parent_id: quickSubCatForm.parent_id,
-        business_type: settings?.business_type || 'mobile',
+        business_type: settings?.business_type || 'furniture',
         is_active: 1,
       };
       const { data } = await api.post('/categories', payload);
