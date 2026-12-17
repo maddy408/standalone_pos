@@ -349,9 +349,20 @@ export default function ManufacturingDelivery() {
             </form>
 
             <div className="lg:col-span-2 water-glass-card p-4 rounded-3xl space-y-3">
-              <h2 className="text-sm font-black text-[#0B3D2E] dark:text-[#F5E18E]">
-                Company-Wise Manufacturing Price History ({priceList.length})
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-black text-[#0B3D2E] dark:text-[#F5E18E]">
+                  Company-Wise Manufacturing Price History ({priceList.filter((pr) => !priceForm.company_id || String(pr.company_id) === String(priceForm.company_id)).length})
+                </h2>
+                {priceForm.company_id && (
+                  <button
+                    type="button"
+                    onClick={() => setPriceForm({ ...priceForm, company_id: '' })}
+                    className="text-[11px] font-bold text-[#0B3D2E] dark:text-[#F5E18E] underline cursor-pointer"
+                  >
+                    Show All Companies
+                  </button>
+                )}
+              </div>
               <div className="overflow-x-auto">
                 <table className="min-w-full text-xs">
                   <thead className="bg-[#F4F7FB] dark:bg-[#1A2A3D] text-left">
@@ -363,7 +374,9 @@ export default function ManufacturingDelivery() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#DCE5EF] dark:divide-[#22354B]">
-                    {priceList.map((pr) => (
+                    {priceList
+                      .filter((pr) => !priceForm.company_id || String(pr.company_id) === String(priceForm.company_id))
+                      .map((pr) => (
                       <tr key={pr.id}>
                         <td className="px-3 py-2 font-bold text-[#0B3D2E] dark:text-[#F5E18E]">{pr.company_name}</td>
                         <td className="px-3 py-2 font-semibold">{pr.product_name}</td>
@@ -417,7 +430,17 @@ export default function ManufacturingDelivery() {
             <select
               required
               value={orderForm.company_id}
-              onChange={(e) => setOrderForm({ ...orderForm, company_id: e.target.value })}
+              onChange={(e) => {
+                const newCompanyId = e.target.value;
+                const mfgMatch = priceList.find(
+                  (pr) => String(pr.company_id) === String(newCompanyId) && pr.product_name.toLowerCase() === orderForm.product_name.trim().toLowerCase()
+                );
+                setOrderForm({
+                  ...orderForm,
+                  company_id: newCompanyId,
+                  unit_price: mfgMatch ? String(mfgMatch.price) : orderForm.unit_price,
+                });
+              }}
               className="w-full px-3 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#0B131E] text-xs font-semibold"
             >
               <option value="">-- Select Company --</option>
@@ -431,23 +454,40 @@ export default function ManufacturingDelivery() {
             <label className="block text-[11px] font-bold text-[#5A6B82] mb-1">Product / Item *</label>
             <input
               required
-              list="uf-products-list"
+              list="uf-mfg-products-list"
               value={orderForm.product_name}
               onChange={(e) => {
                 const val = e.target.value;
-                const found = products.find((p) => p.name.toLowerCase() === val.toLowerCase());
+                const companyMfg = priceList.find(
+                  (pr) => String(pr.company_id) === String(orderForm.company_id) && pr.product_name.toLowerCase() === val.trim().toLowerCase()
+                );
+                const anyMfg = companyMfg || priceList.find(
+                  (pr) => pr.product_name.toLowerCase() === val.trim().toLowerCase()
+                );
+                const posFound = products.find((p) => p.name.toLowerCase() === val.trim().toLowerCase());
                 setOrderForm({
                   ...orderForm,
                   product_name: val,
-                  unit_price: found ? String(found.selling_price || 0) : orderForm.unit_price,
+                  unit_price: anyMfg
+                    ? String(anyMfg.price)
+                    : posFound
+                    ? String(posFound.selling_price || 0)
+                    : orderForm.unit_price,
                 });
               }}
-              placeholder="Select or type product name"
+              placeholder="Select or type manufacturing product"
               className="w-full px-3 py-2 rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-white dark:bg-[#0B131E] text-xs font-semibold"
             />
-            <datalist id="uf-products-list">
-              {products.map((p) => (
-                <option key={p.id} value={p.name} />
+            <datalist id="uf-mfg-products-list">
+              {Array.from(
+                new Set([
+                  ...priceList
+                    .filter((pr) => !orderForm.company_id || String(pr.company_id) === String(orderForm.company_id))
+                    .map((pr) => pr.product_name),
+                  ...priceList.map((pr) => pr.product_name),
+                ])
+              ).map((name) => (
+                <option key={name} value={name} />
               ))}
             </datalist>
           </div>
