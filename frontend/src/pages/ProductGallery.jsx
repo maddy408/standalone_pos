@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Upload, Share2, Trash2, Download, Plus, MessageCircle } from 'lucide-react';
-import api from '../api/axios';
+import api from '../api/client';
 
 const GALLERY_KEY = 'uf_product_gallery';
 
