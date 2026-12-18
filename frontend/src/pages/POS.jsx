@@ -106,6 +106,9 @@ export default function POS() {
   // Discount Type: fixed (₹) or percent (%)
   const [discountType, setDiscountType] = useState('fixed');
   const [discountValue, setDiscountValue] = useState('');
+  const [deliveryCharge, setDeliveryCharge] = useState('');
+  const [loadCharge, setLoadCharge] = useState('');
+  const [deliveryDate, setDeliveryDate] = useState('');
 
   // Serial & Addon Modals
   const [serialPicker, setSerialPicker] = useState(null);
@@ -636,10 +639,11 @@ export default function POS() {
     couponDiscount = Math.min(couponDiscount, subtotal);
 
     const tax = isGstBill ? cart.reduce((s, l) => s + (l.tax_amount || 0) * (l.qty || 1), 0) : 0;
-    const grandTotal = Math.max(0, Math.round((subtotal - itemDiscount - couponDiscount + tax) * 100) / 100);
+    const extraCharges = Number(deliveryCharge || 0) + Number(loadCharge || 0);
+    const grandTotal = Math.max(0, Math.round((subtotal - itemDiscount - couponDiscount + tax + extraCharges) * 100) / 100);
 
-    return { totalItems, subtotal, itemDiscount, couponDiscount, tax, grandTotal };
-  }, [cart, discountType, discountValue, isGstBill]);
+    return { totalItems, subtotal, itemDiscount, couponDiscount, tax, extraCharges, grandTotal };
+  }, [cart, discountType, discountValue, isGstBill, deliveryCharge, loadCharge]);
 
   useEffect(() => {
     if (paymentMethod === 'credit') {
@@ -863,6 +867,9 @@ export default function POS() {
       subtotal: totals.subtotal,
       discount_amount: totals.couponDiscount + totals.itemDiscount,
       tax_amount: totals.tax,
+      delivery_charge: Number(deliveryCharge || 0),
+      load_charge: Number(loadCharge || 0),
+      delivery_date: deliveryDate || null,
       grand_total: totals.grandTotal,
       status: 'completed',
       source: 'offline',
@@ -916,6 +923,9 @@ export default function POS() {
       subtotal: totals.subtotal,
       discount_amount: totals.couponDiscount + totals.itemDiscount,
       tax_amount: totals.tax,
+      delivery_charge: Number(deliveryCharge || 0),
+      load_charge: Number(loadCharge || 0),
+      delivery_date: deliveryDate || null,
       grand_total: totals.grandTotal,
       source: 'offline',
     });
@@ -1397,6 +1407,43 @@ export default function POS() {
             <div className="p-2 rounded-xl bg-[#0B3D2E] text-white flex flex-col justify-center">
               <div className="text-[10px] font-bold text-[#F5E18E]">TOTAL AMOUNT</div>
               <div className="font-black text-lg text-white">{formatCurrency(totals.grandTotal, currency)}</div>
+            </div>
+          </div>
+
+          {/* Delivery Charge, Load Charge & Delivery Date */}
+          <div className="grid grid-cols-3 gap-2 mb-2">
+            <div className="p-1.5 rounded-xl bg-[#F4F7FB] dark:bg-[#0B131E] border border-[#DCE5EF] dark:border-[#22354B]">
+              <div className="text-[10px] font-bold text-[#5A6B82]">DELIVERY CHARGE (₹)</div>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={deliveryCharge}
+                onChange={(e) => setDeliveryCharge(e.target.value)}
+                placeholder="0"
+                className="w-full mt-0.5 px-1.5 py-0.5 rounded border bg-white dark:bg-[#121E2C] text-xs font-bold text-right"
+              />
+            </div>
+            <div className="p-1.5 rounded-xl bg-[#F4F7FB] dark:bg-[#0B131E] border border-[#DCE5EF] dark:border-[#22354B]">
+              <div className="text-[10px] font-bold text-[#5A6B82]">LOAD CHARGE (₹)</div>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={loadCharge}
+                onChange={(e) => setLoadCharge(e.target.value)}
+                placeholder="0"
+                className="w-full mt-0.5 px-1.5 py-0.5 rounded border bg-white dark:bg-[#121E2C] text-xs font-bold text-right"
+              />
+            </div>
+            <div className="p-1.5 rounded-xl bg-[#F4F7FB] dark:bg-[#0B131E] border border-[#DCE5EF] dark:border-[#22354B]">
+              <div className="text-[10px] font-bold text-[#5A6B82]">DELIVERY DATE</div>
+              <input
+                type="date"
+                value={deliveryDate}
+                onChange={(e) => setDeliveryDate(e.target.value)}
+                className="w-full mt-0.5 px-1.5 py-0.5 rounded border bg-white dark:bg-[#121E2C] text-xs font-semibold"
+              />
             </div>
           </div>
 

@@ -28,6 +28,7 @@ import MasterData from './pages/MasterData';
 import Users from './pages/Users';
 import RolesPermissions from './pages/RolesPermissions';
 import AuditLog from './pages/AuditLog';
+import ProductGallery from './pages/ProductGallery';
 
 export default function App() {
   return (
@@ -68,6 +69,7 @@ export default function App() {
                 <Route path="users" element={<Users />} />
                 <Route path="users/roles" element={<RolesPermissions />} />
                 <Route path="audit-log" element={<AuditLog />} />
+                <Route path="gallery" element={<ProductGallery />} />
                 <Route path="settings" element={<MasterSettings />} />
               </Route>
             </Routes>

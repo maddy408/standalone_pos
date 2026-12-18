@@ -22,7 +22,21 @@ export default function Expenses() {
   const { t } = useTranslation();
   const { settings } = useSettings();
   const [rows, setRows] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const DEFAULT_EXPENSE_CATEGORIES = [
+  { id: 'exp_timber', name: 'Timber & Wood Raw Material' },
+  { id: 'exp_foam', name: 'Foam, Fabric & Velvet' },
+  { id: 'exp_hardware', name: 'Hardware, Nails & Fittings' },
+  { id: 'exp_polish', name: 'Polish, Paint & Varnish' },
+  { id: 'exp_transport', name: 'Transport, Freight & Diesel' },
+  { id: 'exp_loading', name: 'Loading & Unloading Charges' },
+  { id: 'exp_salary', name: 'Staff & Carpenter Salary' },
+  { id: 'exp_rent', name: 'Showroom & Factory Rent' },
+  { id: 'exp_eb', name: 'Electricity & Water Bill' },
+  { id: 'exp_machine', name: 'Machinery & Tool Maintenance' },
+  { id: 'exp_marketing', name: 'Marketing & Posters' },
+  { id: 'exp_tea', name: 'Tea, Snacks & Office Misc' },
+];
+  const [categories, setCategories] = useState(DEFAULT_EXPENSE_CATEGORIES);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(BLANK_FORM);
   const [isEditing, setIsEditing] = useState(false);
@@ -33,7 +47,12 @@ export default function Expenses() {
   const load = () => fetchWithCache('/expenses', 'expenses').then(({ data }) => setRows(data)).catch(() => {});
   useEffect(() => {
     load();
-    fetchWithCache('/lookup/expense-categories', 'expense_categories').then(({ data }) => setCategories(data)).catch(() => {});
+    fetchWithCache('/lookup/expense-categories', 'expense_categories').then(({ data }) => {
+      if (Array.isArray(data) && data.length > 0) {
+        const names = new Set(data.map((c) => c.name.toLowerCase()));
+        setCategories([...data, ...DEFAULT_EXPENSE_CATEGORIES.filter((d) => !names.has(d.name.toLowerCase()))]);
+      }
+    }).catch(() => {});
   }, []);
 
   const submit = async (e) => {

@@ -307,6 +307,14 @@ export default function Layout() {
             <span>{t('nav.reports')}</span>
           </NavLink>
         )}
+        <NavLink to="/gallery" className={navItemClass}>
+          <span>Product Gallery</span>
+        </NavLink>
+        {can('reports.view') && (
+          <NavLink to="/audit-log" className={navItemClass}>
+            <span>Audit Log</span>
+          </NavLink>
+        )}
 
         {/* 10. Master Settings */}
         {can('settings.manage') && (

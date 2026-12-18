@@ -104,6 +104,35 @@ export default function ManufacturingDelivery() {
     } catch {}
   };
 
+  const printDeliveryOrder = (order) => {
+    const comp = companies.find((c) => String(c.id) === String(order.company_id));
+    const win = window.open('', '_blank', 'width=480,height=680');
+    if (!win) return;
+    win.document.write(`
+      <html><head><title>Delivery Order - ${order.company_name}</title></head>
+      <body style="font-family:monospace;padding:18px;font-size:13px;line-height:1.5;">
+      <h2 style="text-align:center;margin:0;">UMAR FURNITURE MANUFACTURING</h2>
+      <div style="text-align:center;font-weight:bold;">DELIVERY CHALLAN / ORDER RECEIPT</div><hr/>
+      <div><b>Company / Customer:</b> ${order.company_name}</div>
+      ${comp?.phone ? `<div><b>Contact:</b> ${comp.phone}</div>` : ''}
+      ${comp?.address ? `<div><b>Address:</b> ${comp.address}</div>` : ''}
+      <div><b>Delivery Date:</b> ${order.delivery_date || '-'}</div>
+      <div><b>Status:</b> ${(order.status || 'scheduled').toUpperCase()}</div>
+      ${order.notes ? `<div><b>Delivery Concept / Notes:</b> ${order.notes}</div>` : ''}
+      <hr/>
+      <div><b>Product:</b> ${order.product_name}</div>
+      <div><b>Qty:</b> ${order.qty} × ${formatCurrency(order.unit_price, currency)}</div>
+      <hr/>
+      <div>Total Value: <b>${formatCurrency(order.total_amount, currency)}</b></div>
+      <div>Paid Amount: <b>${formatCurrency(order.paid_amount, currency)}</b></div>
+      <div>Balance Due: <b>${formatCurrency(Math.max(0, order.balance_amount), currency)}</b></div>
+      <hr/>
+      <div style="text-align:center;margin-top:12px;">Thank you for your business!</div>
+      <script>window.onload=()=>window.print();</script></body></html>
+    `);
+    win.document.close();
+  };
+
   const printPaymentReceipt = (order, pay) => {
     const win = window.open('', '_blank', 'width=360,height=420');
     if (!win) return;
@@ -629,6 +658,13 @@ export default function ManufacturingDelivery() {
                       className="px-2.5 py-1 rounded-lg bg-[#0B3D2E] text-[#F5E18E] text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <Wallet className="w-3 h-3" /> Pay / History
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => printDeliveryOrder(o)}
+                      className="px-2 py-1 rounded-lg bg-[#F4F7FB] dark:bg-[#1A2A3D] text-[#0B3D2E] dark:text-[#F5E18E] border border-[#DCE5EF] dark:border-[#22354B] text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Printer className="w-3 h-3" /> Print
                     </button>
                     {o.status !== 'delivered' && (
                       <button

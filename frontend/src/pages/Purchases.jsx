@@ -36,7 +36,7 @@ export default function Purchases() {
   const [error, setError] = useState('');
   const [editingPurchase, setEditingPurchase] = useState(null);
   const [payingPurchase, setPayingPurchase] = useState(null);
-  const [payForm, setPayForm] = useState({ amount: '', payment_method: 'cash', notes: '' });
+  const [payForm, setPayForm] = useState({ amount: '', payment_method: 'cash', split_cash: '', split_upi: '', notes: '' });
   const [payingError, setPayingError] = useState('');
   const [payingLoading, setPayingLoading] = useState(false);
   const [returning, setReturning] = useState(null);
@@ -1052,8 +1052,46 @@ export default function Purchases() {
                   <option value="upi">UPI / GPay / PhonePe</option>
                   <option value="card">Debit / Credit Card</option>
                   <option value="cheque">Cheque</option>
+                  <option value="split">Split (Cash + UPI)</option>
                 </select>
               </div>
+
+              {payForm.payment_method === 'split' && (
+                <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-[#F4F7FB] dark:bg-[#0B131E] border border-[#DCE5EF] dark:border-[#22354B]">
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#5A6B82] mb-1">Cash Amount (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={payForm.split_cash || ''}
+                      onChange={(e) => {
+                        const c = e.target.value;
+                        const total = (Number(c) || 0) + (Number(payForm.split_upi) || 0);
+                        setPayForm({ ...payForm, split_cash: c, amount: String(total), notes: `Split: Cash ₹${c || 0} + UPI ₹${payForm.split_upi || 0}` });
+                      }}
+                      placeholder="50"
+                      className="w-full rounded-lg border px-2 py-1.5 text-xs font-bold bg-white dark:bg-[#121E2C]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#5A6B82] mb-1">UPI Amount (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={payForm.split_upi || ''}
+                      onChange={(e) => {
+                        const u = e.target.value;
+                        const total = (Number(payForm.split_cash) || 0) + (Number(u) || 0);
+                        setPayForm({ ...payForm, split_upi: u, amount: String(total), notes: `Split: Cash ₹${payForm.split_cash || 0} + UPI ₹${u || 0}` });
+                      }}
+                      placeholder="20"
+                      className="w-full rounded-lg border px-2 py-1.5 text-xs font-bold bg-white dark:bg-[#121E2C]"
+                    />
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="block font-semibold mb-1 text-[#1C2736] dark:text-[#94A3B8]">

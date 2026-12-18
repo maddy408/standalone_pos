@@ -21,7 +21,17 @@ export default function Income() {
   const { t } = useTranslation();
   const { settings } = useSettings();
   const [rows, setRows] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const DEFAULT_INCOME_CATEGORIES = [
+  { id: 'inc_pos', name: 'Showroom Retail Sales' },
+  { id: 'inc_b2b', name: 'B2B Manufacturing Supply' },
+  { id: 'inc_delivery', name: 'Delivery & Loading Income' },
+  { id: 'inc_repair', name: 'Furniture Repair & Polish Service' },
+  { id: 'inc_custom', name: 'Custom Order Advance' },
+  { id: 'inc_scrap', name: 'Wood Scrap & Waste Sale' },
+  { id: 'inc_commission', name: 'Commission & Referral' },
+  { id: 'inc_other', name: 'Other Business Income' },
+];
+  const [categories, setCategories] = useState(DEFAULT_INCOME_CATEGORIES);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState(BLANK_FORM);
   const [isEditing, setIsEditing] = useState(false);
@@ -30,7 +40,12 @@ export default function Income() {
   const load = () => fetchWithCache('/income', 'income').then(({ data }) => setRows(data)).catch(() => {});
   useEffect(() => {
     load();
-    fetchWithCache('/lookup/income-categories', 'income_categories').then(({ data }) => setCategories(data)).catch(() => {});
+    fetchWithCache('/lookup/income-categories', 'income_categories').then(({ data }) => {
+      if (Array.isArray(data) && data.length > 0) {
+        const names = new Set(data.map((c) => c.name.toLowerCase()));
+        setCategories([...data, ...DEFAULT_INCOME_CATEGORIES.filter((d) => !names.has(d.name.toLowerCase()))]);
+      }
+    }).catch(() => {});
   }, []);
 
   const submit = async (e) => {
