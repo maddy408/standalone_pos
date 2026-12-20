@@ -54,6 +54,11 @@ if (!str_starts_with($uri, '/api') && $uri !== '/') {
     $uri = '/api' . (str_starts_with($uri, '/') ? $uri : '/' . $uri);
 }
 
+if ($uri === '/api/health' || $uri === '/') {
+    Response::json(['status' => 'ok']);
+    exit;
+}
+
 $pdo = get_pdo();
 
 // Auto-heal missing columns if remote database schema is outdated
