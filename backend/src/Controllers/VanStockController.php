@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Helpers\PermissionDeniedException;
 use App\Helpers\Response;
 use App\Helpers\UuidHelper;
 use App\Middleware\AuthMiddleware;
@@ -136,20 +137,33 @@ class VanStockController
     public function adjust(): void
     {
         $claims = AuthMiddleware::authenticate();
-        PermissionMiddleware::require($claims, 'van_sales.manage_orders');
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        try {
+            [$result, $status] = $this->adjustFromSync($body, $claims);
+            Response::json($result, $status);
+        } catch (PermissionDeniedException $e) {
+            Response::error($e->getMessage(), 403);
+        } catch (\Throwable $e) {
+            Response::error('Failed to adjust van stock: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /** @param array<string, mixed> $body @param array<string, mixed> $claims @return array{0: array<string, mixed>, 1: int} */
+    public function adjustFromSync(array $body, array $claims): array
+    {
+        PermissionMiddleware::requireOrThrow($claims, 'van_sales.manage_orders');
         $vehicleId = (int) ($body['vehicle_id'] ?? 0);
         $productId = (int) ($body['product_id'] ?? 0);
         $qtyChange = (float) ($body['qty_change'] ?? 0);
         if (!$vehicleId || !$productId || $qtyChange === 0.0) {
-            Response::error('vehicle_id, product_id and a non-zero qty_change are required', 422);
+            throw new \RuntimeException('vehicle_id, product_id and a non-zero qty_change are required');
         }
 
         $uuid = $body['uuid'] ?? UuidHelper::v4();
         $existing = $this->pdo->prepare('SELECT id FROM van_stock_movements WHERE uuid = :uuid');
         $existing->execute(['uuid' => $uuid]);
         if ($existing->fetch()) {
-            Response::json(['ok' => true, 'duplicate' => true]);
+            return [['ok' => true, 'duplicate' => true], 200];
         }
 
         $this->pdo->beginTransaction();
@@ -168,10 +182,10 @@ class VanStockController
             ]);
             $this->pdo->commit();
             AuditLogger::log($this->pdo, $claims, 'adjust', 'van_stock', $vehicleId, ['product_id' => $productId, 'qty_change' => $qtyChange, 'reason' => $body['reason'] ?? null]);
-            Response::json(['ok' => true], 201);
+            return [['ok' => true], 201];
         } catch (\Throwable $e) {
             $this->pdo->rollBack();
-            Response::error('Failed to adjust van stock: ' . $e->getMessage(), 500);
+            throw $e;
         }
     }
 }

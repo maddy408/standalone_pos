@@ -35,6 +35,9 @@ class SyncController
         $ledger = new LedgerEntryController($this->pdo);
         $vanOrders = new VanOrderController($this->pdo);
         $dayReturns = new DayReturnController($this->pdo);
+        $orders = new OrderController($this->pdo);
+        $vanStock = new VanStockController($this->pdo);
+        $heldBills = new HeldBillController($this->pdo);
 
         $results = [];
         foreach ($operations as $op) {
@@ -54,6 +57,12 @@ class SyncController
                     'income' => $ledger->createFromSync('income', $payload, $claims),
                     'van_order' => $vanOrders->createFromSync($payload, $claims),
                     'day_return' => $dayReturns->createFromSync($payload, $claims),
+                    'order' => $orders->createFromSync($payload, $claims),
+                    'van_stock_adjustment' => $vanStock->adjustFromSync($payload, $claims),
+                    'customer_payment' => $customers->recordPaymentFromSync((string) ($payload['customer_id'] ?? ''), $payload, $claims),
+                    'supplier_payment' => $suppliers->recordPaymentFromSync((string) ($payload['supplier_id'] ?? ''), $payload, $claims),
+                    'held_bill' => $heldBills->createFromSync($payload, $claims),
+                    'delete_held_bill' => $heldBills->destroyFromSync($payload),
                     default => throw new ValidationException("Unknown sync operation type: {$type}"),
                 };
                 $results[] = [
@@ -89,12 +98,32 @@ class SyncController
         $customers = $this->pdo->prepare('SELECT * FROM customers WHERE created_at > :since');
         $customers->execute(['since' => $since]);
 
+        $suppliers = $this->pdo->prepare('SELECT * FROM suppliers WHERE created_at > :since');
+        $suppliers->execute(['since' => $since]);
+
         $settings = $this->pdo->query('SELECT * FROM business_settings WHERE id = 1')->fetch();
+
+        // Masters change rarely and have no updated_at column — cheap enough
+        // to send in full every pull so offline screens always have the
+        // current category/brand/unit/tax/payment-method lists to pick from.
+        $categories = $this->pdo->query('SELECT * FROM categories')->fetchAll();
+        $brands = $this->pdo->query('SELECT * FROM brands')->fetchAll();
+        $units = $this->pdo->query('SELECT * FROM units')->fetchAll();
+        $taxRates = $this->pdo->query('SELECT * FROM tax_rates')->fetchAll();
+        $paymentMethods = $this->pdo->query('SELECT * FROM payment_methods')->fetchAll();
+        $vehicles = $this->pdo->query('SELECT * FROM vehicles')->fetchAll();
 
         Response::json([
             'server_time' => date('c'),
             'products' => $productRows,
             'customers' => $customers->fetchAll(),
+            'suppliers' => $suppliers->fetchAll(),
+            'categories' => $categories,
+            'brands' => $brands,
+            'units' => $units,
+            'tax_rates' => $taxRates,
+            'payment_methods' => $paymentMethods,
+            'vehicles' => $vehicles,
             'settings' => $settings,
         ]);
     }

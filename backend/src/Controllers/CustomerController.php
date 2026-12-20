@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Helpers\PermissionDeniedException;
 use App\Helpers\Response;
 use App\Helpers\UuidHelper;
 use App\Helpers\ValidationException;
@@ -128,14 +129,35 @@ class CustomerController
         Response::json($fetch->fetch());
     }
 
+    /** Idempotent by uuid — safe to replay from the offline outbox. */
     public function recordPayment(string $id): void
     {
         $claims = AuthMiddleware::authenticate();
-        PermissionMiddleware::require($claims, 'customers.manage');
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        try {
+            [$result, $status] = $this->recordPaymentFromSync($id, $body, $claims);
+            Response::json($result, $status);
+        } catch (PermissionDeniedException $e) {
+            Response::error($e->getMessage(), 403);
+        } catch (\Throwable $e) {
+            Response::error($e->getMessage(), 500);
+        }
+    }
+
+    /** @param array<string, mixed> $body @param array<string, mixed> $claims @return array{0: array<string, mixed>, 1: int} */
+    public function recordPaymentFromSync(string $id, array $body, array $claims): array
+    {
+        PermissionMiddleware::requireOrThrow($claims, 'customers.manage');
         $amount = (float) ($body['amount'] ?? 0);
         if ($amount <= 0) {
-            Response::error('Amount must be positive', 422);
+            throw new \RuntimeException('Amount must be positive');
+        }
+
+        $cpayUuid = $body['uuid'] ?? UuidHelper::v4();
+        $existing = $this->pdo->prepare('SELECT id FROM customer_payments WHERE uuid = :uuid');
+        $existing->execute(['uuid' => $cpayUuid]);
+        if ($row = $existing->fetch()) {
+            return [['ok' => true, 'payment_id' => (int) $row['id'], 'uuid' => $cpayUuid, 'duplicate' => true], 200];
         }
 
         $this->pdo->beginTransaction();
@@ -145,7 +167,7 @@ class CustomerController
             $c = $stmt->fetch();
             if (!$c) {
                 $this->pdo->rollBack();
-                Response::error('Customer not found', 404);
+                throw new \RuntimeException('Customer not found');
             }
 
             $currentBalance = (float) $c['balance'];
@@ -200,7 +222,6 @@ class CustomerController
                     ->execute(['amount' => $amount, 'id' => $id]);
             }
 
-            $cpayUuid = UuidHelper::v4();
             $this->pdo->prepare(
                 'INSERT INTO customer_payments (uuid, customer_id, invoice_id, payment_method_id, amount, notes)
                  VALUES (:uuid, :cid, :inv_id, :pm, :amount, :notes)'
@@ -237,15 +258,15 @@ class CustomerController
             }
 
             $this->pdo->commit();
-            Response::json([
+            return [[
                 'ok' => true,
-                'payment_id' => $this->pdo->lastInsertId(),
+                'payment_id' => (int) $this->pdo->lastInsertId(),
                 'uuid' => $cpayUuid,
-                'extra_income_credited' => $extraIncome
-            ]);
+                'extra_income_credited' => $extraIncome,
+            ], 201];
         } catch (\Throwable $e) {
             $this->pdo->rollBack();
-            Response::error($e->getMessage(), 500);
+            throw $e;
         }
     }
 

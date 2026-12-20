@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Helpers\PermissionDeniedException;
 use App\Helpers\Response;
 use App\Helpers\UuidHelper;
 use App\Middleware\AuthMiddleware;
@@ -83,17 +84,30 @@ class OrderController
         Response::json($order);
     }
 
+    /** Idempotent by uuid — safe to replay from the offline outbox. */
     public function store(): void
     {
         $claims = AuthMiddleware::authenticate();
-        PermissionMiddleware::require($claims, 'orders.create');
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        try {
+            [$order, $status] = $this->createFromSync($body, $claims);
+            Response::json($order, $status);
+        } catch (PermissionDeniedException $e) {
+            Response::error($e->getMessage(), 403);
+        } catch (\Throwable $e) {
+            Response::error($e->getMessage(), 422);
+        }
+    }
 
+    /** @param array<string, mixed> $body @param array<string, mixed> $claims @return array{0: array<string, mixed>, 1: int} */
+    public function createFromSync(array $body, array $claims): array
+    {
+        PermissionMiddleware::requireOrThrow($claims, 'orders.create');
         $uuid = $body['uuid'] ?? UuidHelper::v4();
         $existing = $this->pdo->prepare('SELECT id FROM orders WHERE uuid = :uuid');
         $existing->execute(['uuid' => $uuid]);
         if ($row = $existing->fetch()) {
-            Response::json($this->fetchOrder((int) $row['id']), 200);
+            return [$this->fetchOrder((int) $row['id']), 200];
         }
 
         try {
@@ -101,12 +115,12 @@ class OrderController
             $id = $this->createOrder($uuid, $body);
             $this->pdo->commit();
             AuditLogger::log($this->pdo, $claims, 'create', 'orders', $id, ['order_no' => $this->fetchOrder($id)['order_no']]);
-            Response::json($this->fetchOrder($id), 201);
+            return [$this->fetchOrder($id), 201];
         } catch (\Throwable $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
-            Response::error($e->getMessage(), 422);
+            throw $e;
         }
     }
 

@@ -29,16 +29,24 @@ class HeldBillController
         Response::json($rows);
     }
 
+    /** Idempotent by uuid — safe to replay from the offline outbox. */
     public function store(): void
     {
         $claims = AuthMiddleware::authenticate();
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        [$result, $status] = $this->createFromSync($body, $claims);
+        Response::json($result, $status);
+    }
+
+    /** @param array<string, mixed> $body @param array<string, mixed> $claims @return array{0: array<string, mixed>, 1: int} */
+    public function createFromSync(array $body, array $claims): array
+    {
         $uuid = $body['uuid'] ?? UuidHelper::v4();
 
         $existing = $this->pdo->prepare('SELECT id FROM held_bills WHERE uuid = :uuid');
         $existing->execute(['uuid' => $uuid]);
         if ($row = $existing->fetch()) {
-            Response::json(['id' => $row['id'], 'uuid' => $uuid], 200);
+            return [['id' => $row['id'], 'uuid' => $uuid], 200];
         }
 
         $stmt = $this->pdo->prepare(
@@ -52,14 +60,25 @@ class HeldBillController
             'payload' => json_encode($body['payload'] ?? [], JSON_UNESCAPED_UNICODE),
             'user_id' => $claims['uid'],
         ]);
-        Response::json(['id' => (int) $this->pdo->lastInsertId(), 'uuid' => $uuid], 201);
+        return [['id' => (int) $this->pdo->lastInsertId(), 'uuid' => $uuid], 201];
     }
 
     public function destroy(string $id): void
     {
         AuthMiddleware::authenticate();
-        $where = ctype_digit($id) ? 'id = :id' : 'uuid = :id';
+        [$result, $status] = $this->destroyFromSync(['uuid' => $id]);
+        Response::json($result, $status);
+    }
+
+    /** @param array<string, mixed> $body @return array{0: array<string, mixed>, 1: int} */
+    public function destroyFromSync(array $body): array
+    {
+        $id = $body['uuid'] ?? $body['id'] ?? null;
+        if (!$id) {
+            throw new \RuntimeException('uuid is required');
+        }
+        $where = ctype_digit((string) $id) ? 'id = :id' : 'uuid = :id';
         $this->pdo->prepare("DELETE FROM held_bills WHERE {$where}")->execute(['id' => $id]);
-        Response::json(['ok' => true]);
+        return [['ok' => true], 200];
     }
 }

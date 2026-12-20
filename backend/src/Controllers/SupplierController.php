@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Helpers\PermissionDeniedException;
 use App\Helpers\Response;
 use App\Helpers\UuidHelper;
 use App\Middleware\AuthMiddleware;
@@ -60,13 +61,34 @@ class SupplierController
         Response::json($supplier);
     }
 
+    /** Idempotent by uuid — safe to replay from the offline outbox. */
     public function store(): void
     {
         $claims = AuthMiddleware::authenticate();
-        PermissionMiddleware::require($claims, 'suppliers.manage');
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        try {
+            [$result, $status] = $this->createFromSync($body, $claims);
+            Response::json($result, $status);
+        } catch (PermissionDeniedException $e) {
+            Response::error($e->getMessage(), 403);
+        } catch (\Throwable $e) {
+            Response::error($e->getMessage(), 422);
+        }
+    }
+
+    /** @param array<string, mixed> $body @param array<string, mixed> $claims @return array{0: array<string, mixed>, 1: int} */
+    public function createFromSync(array $body, array $claims): array
+    {
+        PermissionMiddleware::requireOrThrow($claims, 'suppliers.manage');
         if (empty($body['name'])) {
-            Response::error('Supplier name is required', 422);
+            throw new \RuntimeException('Supplier name is required');
+        }
+
+        $uuid = $body['uuid'] ?? UuidHelper::v4();
+        $existing = $this->pdo->prepare('SELECT * FROM suppliers WHERE uuid = :uuid');
+        $existing->execute(['uuid' => $uuid]);
+        if ($row = $existing->fetch()) {
+            return [$row, 200];
         }
 
         $openingBalance = (float) ($body['opening_balance'] ?? 0);
@@ -81,7 +103,7 @@ class SupplierController
                  VALUES (:uuid, :name, :phone, :email, :address, :gstin, :opening_balance, :balance)'
             );
             $stmt->execute([
-                'uuid' => $body['uuid'] ?? UuidHelper::v4(),
+                'uuid' => $uuid,
                 'name' => $body['name'],
                 'phone' => $body['phone'] ?? null,
                 'email' => $body['email'] ?? null,
@@ -96,7 +118,7 @@ class SupplierController
                  VALUES (:uuid, :name, :phone, :email, :address, :gstin, :balance)'
             );
             $stmt->execute([
-                'uuid' => $body['uuid'] ?? UuidHelper::v4(),
+                'uuid' => $uuid,
                 'name' => $body['name'],
                 'phone' => $body['phone'] ?? null,
                 'email' => $body['email'] ?? null,
@@ -105,7 +127,10 @@ class SupplierController
                 'balance' => $initialBalance,
             ]);
         }
-        Response::json(['id' => (int) $this->pdo->lastInsertId()], 201);
+        $id = (int) $this->pdo->lastInsertId();
+        $fetch = $this->pdo->prepare('SELECT * FROM suppliers WHERE id = :id');
+        $fetch->execute(['id' => $id]);
+        return [$fetch->fetch(), 201];
     }
 
     public function update(string $id): void
@@ -169,14 +194,35 @@ class SupplierController
         Response::json(['ok' => true]);
     }
 
+    /** Idempotent by uuid — safe to replay from the offline outbox. */
     public function recordPayment(string $id): void
     {
         $claims = AuthMiddleware::authenticate();
-        PermissionMiddleware::require($claims, 'suppliers.manage');
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        try {
+            [$result, $status] = $this->recordPaymentFromSync($id, $body, $claims);
+            Response::json($result, $status);
+        } catch (PermissionDeniedException $e) {
+            Response::error($e->getMessage(), 403);
+        } catch (\Throwable $e) {
+            Response::error($e->getMessage(), 500);
+        }
+    }
+
+    /** @param array<string, mixed> $body @param array<string, mixed> $claims @return array{0: array<string, mixed>, 1: int} */
+    public function recordPaymentFromSync(string $id, array $body, array $claims): array
+    {
+        PermissionMiddleware::requireOrThrow($claims, 'suppliers.manage');
         $amount = (float) ($body['amount'] ?? 0);
         if ($amount <= 0) {
-            Response::error('Amount must be positive', 422);
+            throw new \RuntimeException('Amount must be positive');
+        }
+
+        $uuid = $body['uuid'] ?? UuidHelper::v4();
+        $existing = $this->pdo->prepare('SELECT id FROM supplier_payments WHERE uuid = :uuid');
+        $existing->execute(['uuid' => $uuid]);
+        if ($row = $existing->fetch()) {
+            return [['ok' => true, 'payment_id' => (int) $row['id'], 'uuid' => $uuid, 'duplicate' => true], 200];
         }
 
         $this->pdo->beginTransaction();
@@ -186,7 +232,7 @@ class SupplierController
             $supplier = $stmt->fetch();
             if (!$supplier) {
                 $this->pdo->rollBack();
-                Response::error('Supplier not found', 404);
+                throw new \RuntimeException('Supplier not found');
             }
 
             $purchaseId = !empty($body['purchase_id']) ? (int) $body['purchase_id'] : null;
@@ -235,12 +281,11 @@ class SupplierController
             $pmId = $pmStmt->fetchColumn() ?: 1;
 
             // 4. Record supplier payment ledger entry
-            $spayUuid = UuidHelper::v4();
             $this->pdo->prepare(
                 'INSERT INTO supplier_payments (uuid, supplier_id, purchase_id, amount, payment_method_id, notes)
                  VALUES (:uuid, :sid, :pid, :amount, :pm, :notes)'
             )->execute([
-                'uuid' => $spayUuid,
+                'uuid' => $uuid,
                 'sid' => $id,
                 'pid' => $purchaseId,
                 'amount' => $amount,
@@ -249,14 +294,14 @@ class SupplierController
             ]);
 
             $this->pdo->commit();
-            Response::json([
+            return [[
                 'ok' => true,
-                'payment_id' => $this->pdo->lastInsertId(),
-                'uuid' => $spayUuid,
-            ]);
+                'payment_id' => (int) $this->pdo->lastInsertId(),
+                'uuid' => $uuid,
+            ], 201];
         } catch (\Throwable $e) {
             $this->pdo->rollBack();
-            Response::error($e->getMessage(), 500);
+            throw $e;
         }
     }
 }

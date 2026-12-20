@@ -462,14 +462,6 @@ class ProductController
         }
 
         $stmt->execute($params);
-            'max_stock' => $body['max_stock'] ?? null,
-            'track_serial' => !empty($body['track_serial']) ? 1 : 0,
-            'pos_enabled' => isset($body['pos_enabled']) ? (!empty($body['pos_enabled']) ? 1 : 0) : 1,
-            'online_enabled' => isset($body['online_enabled']) ? (!empty($body['online_enabled']) ? 1 : 0) : 1,
-            'is_returnable' => isset($body['is_returnable']) ? (!empty($body['is_returnable']) ? 1 : 0) : 1,
-            'attributes' => $attributesJson,
-            'id' => $id,
-        ]);
 
         // If new serials provided in edit mode, insert any missing ones
         if ($trackSerial && !empty($serials)) {
