@@ -38,7 +38,7 @@ use App\Middleware\CorsMiddleware;
 CorsMiddleware::handle();
 
 set_exception_handler(function (\Throwable $e) {
-    Response::error($e->getMessage(), 500);
+    Response::error($e->getMessage() . ' in ' . basename($e->getFile()) . ':' . $e->getLine(), 500);
 });
 
 $method = $_SERVER['REQUEST_METHOD'];
