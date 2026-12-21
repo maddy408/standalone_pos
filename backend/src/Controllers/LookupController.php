@@ -64,6 +64,42 @@ class LookupController
             Response::json($stmt->fetchAll());
         }
 
+        if ($key === 'units') {
+            $count = (int) $this->pdo->query('SELECT COUNT(*) FROM units')->fetchColumn();
+            if ($count === 0) {
+                $defaultUnits = [
+                    ['Piece', 'pcs'],
+                    ['Set', 'set'],
+                    ['Pair', 'pair'],
+                    ['Square Feet', 'sqft'],
+                    ['Meter', 'm'],
+                    ['Box', 'box'],
+                    ['Kilogram', 'kg'],
+                ];
+                $ins = $this->pdo->prepare('INSERT INTO units (name, short_code) VALUES (?, ?)');
+                foreach ($defaultUnits as $u) {
+                    $ins->execute($u);
+                }
+            }
+        }
+
+        if ($key === 'tax-rates') {
+            $count = (int) $this->pdo->query('SELECT COUNT(*) FROM tax_rates')->fetchColumn();
+            if ($count === 0) {
+                $defaultTaxes = [
+                    ['GST 0% (Exempt)', 0],
+                    ['GST 5%', 5],
+                    ['GST 12%', 12],
+                    ['GST 18%', 18],
+                    ['GST 28%', 28],
+                ];
+                $ins = $this->pdo->prepare('INSERT INTO tax_rates (name, percent) VALUES (?, ?)');
+                foreach ($defaultTaxes as $t) {
+                    $ins->execute($t);
+                }
+            }
+        }
+
         $stmt = $this->pdo->query("SELECT * FROM {$res['table']} ORDER BY id DESC");
         Response::json($stmt->fetchAll());
     }
