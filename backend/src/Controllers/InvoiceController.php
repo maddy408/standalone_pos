@@ -483,31 +483,74 @@ class InvoiceController
 
         $customerType = in_array($body['customer_type'] ?? '', ['retail', 'wholesale', 'regular'], true) ? $body['customer_type'] : 'retail';
         $slogan = $body['slogan'] ?? null;
+        $customerId = !empty($body['customer_id']) ? (int) $body['customer_id'] : null;
 
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO invoices
-                (uuid, invoice_no, customer_id, user_id, subtotal, discount_amount, tax_amount, grand_total,
-                 paid_amount, balance_amount, status, slogan, customer_type, source, created_at)
-             VALUES
-                (:uuid, :invoice_no, :customer_id, :user_id, :subtotal, :discount_amount, :tax_amount, :grand_total,
-                 :paid_amount, :balance_amount, \'completed\', :slogan, :customer_type, :source, :created_at)'
-        );
-        $stmt->execute([
-            'uuid' => $uuid,
-            'invoice_no' => $invoiceNo,
-            'customer_id' => $body['customer_id'] ?? null,
-            'user_id' => $claims['uid'],
-            'subtotal' => $subtotal,
-            'discount_amount' => $discountTotal,
-            'tax_amount' => $taxTotal,
-            'grand_total' => $grandTotal,
-            'paid_amount' => $paidAmount,
-            'balance_amount' => $balanceAmount,
-            'slogan' => $slogan,
-            'customer_type' => $customerType,
-            'source' => $source,
-            'created_at' => $createdAt,
-        ]);
+        $invCols = $this->pdo->query('DESCRIBE invoices')->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        $hasCustNameCol = in_array('customer_name', $invCols, true);
+
+        $customerNameSnapshot = null;
+        if ($hasCustNameCol) {
+            if ($customerId) {
+                $cStmt = $this->pdo->prepare('SELECT name FROM customers WHERE id = :id');
+                $cStmt->execute(['id' => $customerId]);
+                $customerNameSnapshot = $cStmt->fetchColumn() ?: ($body['customer_name'] ?? null);
+            } else {
+                $customerNameSnapshot = $body['customer_name'] ?? null;
+            }
+        }
+
+        if ($hasCustNameCol) {
+            $stmt = $this->pdo->prepare(
+                'INSERT INTO invoices
+                    (uuid, invoice_no, customer_id, customer_name, user_id, subtotal, discount_amount, tax_amount, grand_total,
+                     paid_amount, balance_amount, status, slogan, customer_type, source, created_at)
+                 VALUES
+                    (:uuid, :invoice_no, :customer_id, :customer_name, :user_id, :subtotal, :discount_amount, :tax_amount, :grand_total,
+                     :paid_amount, :balance_amount, \'completed\', :slogan, :customer_type, :source, :created_at)'
+            );
+            $stmt->execute([
+                'uuid' => $uuid,
+                'invoice_no' => $invoiceNo,
+                'customer_id' => $customerId,
+                'customer_name' => $customerNameSnapshot,
+                'user_id' => $claims['uid'],
+                'subtotal' => $subtotal,
+                'discount_amount' => $discountTotal,
+                'tax_amount' => $taxTotal,
+                'grand_total' => $grandTotal,
+                'paid_amount' => $paidAmount,
+                'balance_amount' => $balanceAmount,
+                'slogan' => $slogan,
+                'customer_type' => $customerType,
+                'source' => $source,
+                'created_at' => $createdAt,
+            ]);
+        } else {
+            $stmt = $this->pdo->prepare(
+                'INSERT INTO invoices
+                    (uuid, invoice_no, customer_id, user_id, subtotal, discount_amount, tax_amount, grand_total,
+                     paid_amount, balance_amount, status, slogan, customer_type, source, created_at)
+                 VALUES
+                    (:uuid, :invoice_no, :customer_id, :user_id, :subtotal, :discount_amount, :tax_amount, :grand_total,
+                     :paid_amount, :balance_amount, \'completed\', :slogan, :customer_type, :source, :created_at)'
+            );
+            $stmt->execute([
+                'uuid' => $uuid,
+                'invoice_no' => $invoiceNo,
+                'customer_id' => $customerId,
+                'user_id' => $claims['uid'],
+                'subtotal' => $subtotal,
+                'discount_amount' => $discountTotal,
+                'tax_amount' => $taxTotal,
+                'grand_total' => $grandTotal,
+                'paid_amount' => $paidAmount,
+                'balance_amount' => $balanceAmount,
+                'slogan' => $slogan,
+                'customer_type' => $customerType,
+                'source' => $source,
+                'created_at' => $createdAt,
+            ]);
+        }
         $invoiceId = (int) $this->pdo->lastInsertId();
 
         $insertItem = $this->pdo->prepare(
@@ -659,9 +702,16 @@ class InvoiceController
         if ($id <= 0) {
             return null;
         }
+        $cols = $this->pdo->query('DESCRIBE invoices')->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        $hasCustNameCol = in_array('customer_name', $cols, true);
+        $custNameExpr = $hasCustNameCol
+            ? "COALESCE(NULLIF(i.customer_name, ''), c.name) AS customer_name"
+            : "c.name AS customer_name";
+
         $stmt = $this->pdo->prepare(
-            'SELECT i.*, c.name AS customer_name, c.phone AS customer_phone
-             FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.id = :id'
+            "SELECT i.*, {$custNameExpr}, c.phone AS customer_phone,
+                    c.address AS customer_address, c.gstin AS customer_gstin
+             FROM invoices i LEFT JOIN customers c ON c.id = i.customer_id WHERE i.id = :id"
         );
         $stmt->execute(['id' => $id]);
         $invoice = $stmt->fetch();
@@ -669,7 +719,14 @@ class InvoiceController
             return null;
         }
 
-        $items = $this->pdo->prepare('SELECT * FROM invoice_items WHERE invoice_id = :id');
+        $items = $this->pdo->prepare(
+            'SELECT ii.*, p.hsn_code, u.short_code AS unit_code, tr.percent AS tax_percent
+             FROM invoice_items ii
+             LEFT JOIN products p ON p.id = ii.product_id
+             LEFT JOIN units u ON u.id = p.unit_id
+             LEFT JOIN tax_rates tr ON tr.id = p.tax_rate_id
+             WHERE ii.invoice_id = :id'
+        );
         $items->execute(['id' => $id]);
         $invoice['items'] = array_map(function ($row) {
             $row['addons'] = $row['addons'] ? json_decode((string) $row['addons'], true) : [];

@@ -7,6 +7,7 @@ SET
   company_name = 'UMAR FURNITURE MANUFACTURING',
   company_address = '600069, Seven Hills Nagar, Thandalam, Kundrathur, Chennai, Tamil Nadu 600069',
   company_phone = '76959 84435 / 83445 55561 / 82206 06527',
+  company_gstin = '33AGXPH5017M1Z0',
   invoice_prefix = 'UF'
 WHERE id = 1;
 

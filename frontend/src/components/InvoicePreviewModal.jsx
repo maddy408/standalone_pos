@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '../utils/currency';
-import { Printer, Share2, X, Check, Copy, MessageCircle } from 'lucide-react';
-import { useState } from 'react';
+import { Printer, Share2, X, Check, Copy, MessageCircle, FileText } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { buildA4TaxInvoiceHtml, buildAdditionalBillHtml } from '../print/a4Templates';
 
 /**
  * InvoicePreviewModal
@@ -18,10 +19,7 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
 
   if (!invoice) return null;
 
-  const handlePrint = () => {
-    const printContent = document.getElementById('printable-receipt-template');
-    if (!printContent) return;
-
+  const printHtmlDocument = (html) => {
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
     iframe.style.right = '0';
@@ -31,16 +29,45 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
     iframe.style.border = '0';
     document.body.appendChild(iframe);
 
-    let pageCss = '@page { margin: 0; size: 80mm auto; } body { font-family: monospace; width: 300px; margin: 0 auto; padding: 12px; }';
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        document.body.removeChild(iframe);
+      }, 1000);
+    }, 300);
+  };
+
+  const a4PreviewHtml = useMemo(
+    () => (paperSize === 'a4' ? buildA4TaxInvoiceHtml(invoice, settings) : ''),
+    [paperSize, invoice, settings]
+  );
+
+  const handlePrintAdditionalBill = () => {
+    const html = buildAdditionalBillHtml(invoice, settings);
+    printHtmlDocument(html);
+  };
+
+  const handlePrint = () => {
     if (paperSize === 'a4') {
-      pageCss = '@page { margin: 15mm; size: A4 portrait; } body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; width: 100%; max-width: 800px; margin: 0 auto; padding: 20px; font-size: 14px; } h2 { font-size: 24px; } table { font-size: 13px; }';
-    } else if (paperSize === 'a5') {
+      printHtmlDocument(buildA4TaxInvoiceHtml(invoice, settings));
+      return;
+    }
+
+    const printContent = document.getElementById('printable-receipt-template');
+    if (!printContent) return;
+
+    let pageCss = '@page { margin: 0; size: 80mm auto; } body { font-family: monospace; width: 300px; margin: 0 auto; padding: 12px; }';
+    if (paperSize === 'a5') {
       pageCss = '@page { margin: 10mm; size: A5 landscape; } body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; width: 100%; max-width: 580px; margin: 0 auto; padding: 15px; font-size: 12px; } h2 { font-size: 20px; } table { font-size: 11px; }';
     }
 
-    const doc = iframe.contentWindow.document;
-    doc.open();
-    doc.write(`
+    printHtmlDocument(`
       <html>
         <head>
           <title>${invoice.invoice_no || 'Receipt'}</title>
@@ -59,15 +86,6 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
         </body>
       </html>
     `);
-    doc.close();
-
-    setTimeout(() => {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-      setTimeout(() => {
-        document.body.removeChild(iframe);
-      }, 1000);
-    }, 300);
   };
 
   const generateReceiptText = () => {
@@ -118,7 +136,7 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in font-sans">
-      <div className="water-glass-card max-w-sm w-full p-5 rounded-3xl relative shadow-2xl space-y-4">
+      <div className={`water-glass-card ${paperSize === 'a4' ? 'max-w-2xl' : 'max-w-sm'} w-full p-5 rounded-3xl relative shadow-2xl space-y-4 transition-all`}>
         {/* Header bar */}
         <div className="flex items-center justify-between pb-2 border-b border-[#DCE5EF] dark:border-[#22354B]">
           <div>
@@ -155,8 +173,15 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
           </div>
         </div>
 
-        {/* Exact Printable Thermal Receipt View */}
+        {/* Printable Preview View */}
         <div className="max-h-[60vh] overflow-y-auto pr-1">
+          {paperSize === 'a4' ? (
+            <iframe
+              title="A4 Tax Invoice Preview"
+              srcDoc={a4PreviewHtml}
+              className="w-full h-[55vh] bg-white rounded-xl border border-[#DCE5EF] shadow-inner"
+            />
+          ) : (
           <div
             id="printable-receipt-template"
             className="bg-white text-black p-5 rounded-xl border-2 border-[#5D4037]/30 font-sans text-xs shadow-inner space-y-3"
@@ -270,6 +295,7 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
               {t('receipt.thank_you')}
             </div>
           </div>
+          )}
         </div>
 
         {/* Action Buttons: Print, WhatsApp, Share, Close */}
@@ -414,6 +440,16 @@ export default function InvoicePreviewModal({ invoice, settings, onClose }) {
               )}
             </button>
           </div>
+
+          {/* Optional Additional Bill (e-Way Bill Layout — printed only on explicit click) */}
+          <button
+            type="button"
+            onClick={handlePrintAdditionalBill}
+            className="w-full py-2 rounded-xl border border-[#0B4228]/30 dark:border-[#D4AF37]/40 bg-[#F4F7FB] dark:bg-[#121E2C] text-[#0B4228] dark:text-[#D4AF37] hover:bg-[#E6F2EB] dark:hover:bg-[#1A2A3D] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Print Additional Bill</span>
+          </button>
 
           {/* Close Button */}
           <button

@@ -283,7 +283,9 @@ export default function MasterSettings() {
               <label className="mb-1 block font-semibold text-[#1C2736] dark:text-[#F1F5F9]">{t(`settings.${field}`)}</label>
               <input
                 value={form[field] || ''}
-                onChange={(e) => set(field, e.target.value)}
+                maxLength={field === 'company_gstin' ? 15 : undefined}
+                placeholder={field === 'company_gstin' ? 'e.g. 33AGXPH5017M1Z0' : undefined}
+                onChange={(e) => set(field, field === 'company_gstin' ? e.target.value.toUpperCase() : e.target.value)}
                 className="w-full rounded-xl border border-[#DCE5EF] dark:border-[#22354B] bg-[#F4F7FB] dark:bg-[#0B131E] text-[#1C2736] dark:text-[#F1F5F9] px-3.5 py-2 focus:ring-2 focus:ring-[#0B4228]/30 focus:border-[#0B4228] focus:outline-none"
               />
             </div>

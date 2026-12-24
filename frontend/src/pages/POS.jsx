@@ -502,7 +502,7 @@ export default function POS() {
       if (existing) {
         return c.map((l) => (l.key === existing.key ? recalcLine({ ...l, qty: l.qty + qtyToAdd }) : l));
       }
-      const taxAmount = Math.round(((unitPrice * taxPercent) / 100) * 100) / 100;
+      const taxAmount = Math.round(((unitPrice * qtyToAdd * taxPercent) / 100) * 100) / 100;
       return [
         ...c,
         {
@@ -638,7 +638,7 @@ export default function POS() {
     }
     couponDiscount = Math.min(couponDiscount, subtotal);
 
-    const tax = isGstBill ? cart.reduce((s, l) => s + (l.tax_amount || 0) * (l.qty || 1), 0) : 0;
+    const tax = isGstBill ? cart.reduce((s, l) => s + (l.tax_amount || 0), 0) : 0;
     const extraCharges = Number(deliveryCharge || 0) + Number(loadCharge || 0);
     const grandTotal = Math.max(0, Math.round((subtotal - itemDiscount - couponDiscount + tax + extraCharges) * 100) / 100);
 
@@ -865,7 +865,7 @@ export default function POS() {
       payment_method: paymentMethod,
       paid_amount: salePaidAmount,
       subtotal: totals.subtotal,
-      discount_amount: totals.couponDiscount + totals.itemDiscount,
+      discount_amount: totals.couponDiscount,
       tax_amount: totals.tax,
       delivery_charge: Number(deliveryCharge || 0),
       load_charge: Number(loadCharge || 0),
@@ -881,6 +881,8 @@ export default function POS() {
         product_name_snapshot: l.product_name,
         qty: l.qty,
         unit_price: l.unit_price,
+        discount_amount: (l.discount_amount || 0) * (l.qty || 1),
+        tax_amount: isGstBill ? Number(l.tax_amount || 0) : 0,
         line_total: l.qty * lineUnitWithAddons(l),
         addons: l.addons || [],
       })),
@@ -914,11 +916,21 @@ export default function POS() {
       invoice_no: `OFFLINE-${uuid.slice(0, 8)}`,
       created_at: createdAt,
       customer_name: activeCustomer?.name || 'Walk-in Customer',
+      customer_phone: activeCustomer?.phone || null,
+      customer_address: activeCustomer?.address || null,
+      customer_gstin: activeCustomer?.gstin || null,
+      payments: paymentsPayload || [{ method_name: paymentMethod, code: paymentMethod, amount: salePaidAmount }],
       items: cart.map((l) => ({
         product_name_snapshot: l.product_name,
+        hsn_code: l.hsn_code || null,
+        unit_code: l.weight_label || null,
+        tax_percent: l.tax_percent || 0,
+        tax_amount: isGstBill ? Number(l.tax_amount || 0) : 0,
+        discount_amount: (l.discount_amount || 0) * (l.qty || 1),
         qty: l.qty,
         unit_price: l.unit_price,
         line_total: l.qty * lineUnitWithAddons(l),
+        addons: l.addons || [],
       })),
       subtotal: totals.subtotal,
       discount_amount: totals.couponDiscount + totals.itemDiscount,

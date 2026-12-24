@@ -39,6 +39,7 @@ export default function Invoices() {
   const [returnableItems, setReturnableItems] = useState([]);
   const [returnQtys, setReturnQtys] = useState({});
   const [previewInvoice, setPreviewInvoice] = useState(null);
+  const [previewSettings, setPreviewSettings] = useState(null);
   const [editingInvoice, setEditingInvoice] = useState(null);
   const [availableProducts, setAvailableProducts] = useState([]);
 
@@ -103,6 +104,7 @@ export default function Invoices() {
     try {
       const { data } = await api.get(`/invoices/${id}/print`);
       setPreviewInvoice(data.invoice);
+      setPreviewSettings(data.settings || null);
     } catch (err) {
       alert('Failed to load print preview');
     }
@@ -441,8 +443,11 @@ export default function Invoices() {
       {previewInvoice && (
         <InvoicePreviewModal
           invoice={previewInvoice}
-          settings={settings}
-          onClose={() => setPreviewInvoice(null)}
+          settings={previewSettings || settings}
+          onClose={() => {
+            setPreviewInvoice(null);
+            setPreviewSettings(null);
+          }}
         />
       )}
 

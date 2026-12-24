@@ -4,8 +4,8 @@ USE universal_pos;
 INSERT INTO users (username, password_hash, full_name, role) VALUES
 ('admin', '$2y$10$nxT3MRGKfrG29gxT.ZHfMufsffrgHheqK5S9bvDYrkqAm.7XD3s..', 'Administrator', 'admin');
 
-INSERT INTO business_settings (id, business_type, company_name, company_address, company_phone, invoice_prefix, invoice_next_number)
-VALUES (1, 'furniture', 'UMAR FURNITURE MANUFACTURING', '600069, Seven Hills Nagar, Thandalam, Kundrathur, Chennai - 600069', '76959 84435 / 83445 55561 / 82206 06527', 'UF', 1);
+INSERT INTO business_settings (id, business_type, company_name, company_address, company_phone, company_gstin, invoice_prefix, invoice_next_number)
+VALUES (1, 'furniture', 'UMAR FURNITURE MANUFACTURING', '600069, Seven Hills Nagar, Thandalam, Kundrathur, Chennai - 600069', '76959 84435 / 83445 55561 / 82206 06527', '33AGXPH5017M1Z0', 'UF', 1);
 
 -- ---------------------------------------------------------------------------
 -- Granular permissions and the default per-role matrix
